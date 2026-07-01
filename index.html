@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análisis Meta Ads · Mayo 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0f0f13;
+  --surface: #1a1a22;
+  --surface2: #22222e;
+  --border: #2e2e3e;
+  --accent: #6c63ff;
+  --accent2: #00d4aa;
+  --accent3: #ff6b6b;
+  --accent4: #ffd166;
+  --text: #e8e8f0;
+  --text2: #9090b0;
+  --green: #06d6a0;
+  --red: #ef233c;
+  --yellow: #ffd166;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 14px; line-height: 1.7; }
+
+/* ── LAYOUT ── */
+.shell { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 230px; min-width: 230px; background: var(--surface);
+  border-right: 1px solid var(--border);
+  position: fixed; top: 0; left: 0; height: 100vh; overflow-y: auto;
+  display: flex; flex-direction: column; z-index: 100;
+}
+.sidebar-brand { padding: 24px 20px 20px; border-bottom: 1px solid var(--border); }
+.sidebar-brand .logo { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text2); margin-bottom: 8px; }
+.sidebar-brand .title { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.4; }
+.sidebar-nav { padding: 12px 10px; flex: 1; }
+.nav-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 8px 12px; cursor: pointer; transition: all 0.15s;
+  color: var(--text2); font-size: 12px; font-weight: 500; line-height: 1.4;
+  border: none; background: none; width: 100%; text-align: left;
+  border-radius: 8px; margin-bottom: 2px;
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--accent); color: #fff; }
+.nav-item .num { font-size: 10px; opacity: 0.6; min-width: 18px; padding-top: 1px; }
+.nav-item.active .num { opacity: 0.8; }
+.sidebar-foot { padding: 16px 20px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text2); }
+
+.main { margin-left: 230px; flex: 1; }
+
+/* ── PAGES ── */
+.page { display: none; min-height: 100vh; }
+.page.active { display: block; }
+
+/* ── COVER ── */
+.cover { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); color: #fff; padding: 64px 56px; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; }
+.cover-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.45); margin-bottom: 32px; }
+.cover-title { font-size: 42px; font-weight: 700; line-height: 1.15; margin-bottom: 12px; color: #fff; letter-spacing: -1px; }
+.cover-title span { color: var(--accent); }
+.cover-sub { font-size: 16px; color: rgba(255,255,255,0.5); margin-bottom: 48px; }
+.cover-rule { width: 48px; height: 2px; background: var(--accent); margin-bottom: 48px; border-radius: 2px; }
+.cover-meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-bottom: 64px; }
+.cover-meta-item .label { font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 6px; }
+.cover-meta-item .value { font-size: 13px; color: rgba(255,255,255,0.8); font-weight: 500; }
+.cover-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.kpi-block { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 24px 20px; position: relative; overflow: hidden; }
+.kpi-block::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 12px 12px 0 0; }
+.kpi-block:nth-child(1)::before { background: var(--accent); }
+.kpi-block:nth-child(2)::before { background: var(--green); }
+.kpi-block:nth-child(3)::before { background: var(--accent2); }
+.kpi-block:nth-child(4)::before { background: var(--accent4); }
+.kpi-block .k-label { font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 10px; }
+.kpi-block .k-val { font-size: 28px; font-weight: 700; color: #fff; line-height: 1; margin-bottom: 6px; }
+.kpi-block .k-sub { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+/* ── SECTION PAGES ── */
+.page-inner { max-width: 920px; margin: 0 auto; padding: 48px 48px; }
+.section-header { margin-bottom: 40px; padding-bottom: 28px; border-bottom: 1px solid var(--border); }
+.section-num { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; font-weight: 600; }
+.section-title { font-size: 26px; font-weight: 700; color: var(--text); line-height: 1.2; margin-bottom: 10px; letter-spacing: -0.5px; }
+.section-intro { font-size: 14px; color: var(--text2); line-height: 1.8; max-width: 680px; }
+
+/* ── TYPOGRAPHY ── */
+h2 { font-size: 16px; font-weight: 600; color: var(--text); margin: 40px 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+h3 { font-size: 12px; font-weight: 700; color: var(--text2); margin: 28px 0 10px; text-transform: uppercase; letter-spacing: 0.8px; }
+p { margin-bottom: 14px; color: var(--text2); font-size: 13.5px; line-height: 1.8; }
+p strong { color: var(--text); }
+
+/* ── CALLOUTS ── */
+.callout { border-left: 3px solid; padding: 14px 18px; margin: 20px 0; border-radius: 0 10px 10px 0; font-size: 13px; line-height: 1.6; }
+.callout-label { font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 5px; font-weight: 700; display: block; }
+.callout-text { font-size: 13px; line-height: 1.65; color: var(--text2); }
+.callout.positive { border-color: var(--green); background: rgba(6, 214, 160, 0.06); }
+.callout.positive .callout-label { color: var(--green); }
+.callout.warning { border-color: var(--yellow); background: rgba(255, 209, 102, 0.06); }
+.callout.warning .callout-label { color: var(--yellow); }
+.callout.negative { border-color: var(--red); background: rgba(239, 35, 60, 0.06); }
+.callout.negative .callout-label { color: var(--red); }
+.callout.neutral { border-color: var(--accent); background: rgba(108, 99, 255, 0.06); }
+.callout.neutral .callout-label { color: var(--accent); }
+
+/* ── CHART CONTAINERS ── */
+.chart-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin: 20px 0; }
+.chart-wrap .chart-canvas-wrap { position: relative; height: 220px; width: 100%; }
+.chart-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.chart-caption { font-size: 12px; color: var(--text2); margin-bottom: 18px; }
+.chart-note { font-size: 11px; color: var(--text2); margin-top: 12px; opacity: 0.7; }
+.two-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* ── TABLES ── */
+.tbl-wrap { margin: 20px 0; overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead th { padding: 10px 12px; text-align: left; font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text2); font-weight: 600; border-bottom: 1px solid var(--border); white-space: nowrap; background: transparent; }
+tbody td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--text2); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(255,255,255,0.02); }
+.td-strong { color: var(--text) !important; font-weight: 600; }
+.td-pos { color: var(--green) !important; font-weight: 600; }
+.td-warn { color: var(--yellow) !important; font-weight: 600; }
+.td-neg { color: var(--red) !important; font-weight: 600; }
+.pill { display: inline-block; padding: 2px 8px; font-size: 10px; border-radius: 10px; letter-spacing: 0.3px; font-weight: 600; }
+.pill-rtg { background: rgba(0, 212, 170, 0.15); color: var(--accent2); }
+.pill-pro { background: rgba(108, 99, 255, 0.15); color: #a09af0; }
+.pill-adv { background: rgba(255, 209, 102, 0.15); color: var(--yellow); }
+.pill-tst { background: rgba(255, 107, 107, 0.15); color: var(--accent3); }
+
+/* ── STAT ROW ── */
+.stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 20px 0; }
+.stat-cell { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; position: relative; overflow: hidden; }
+.stat-cell::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 12px 12px 0 0; }
+.stat-cell:nth-child(1)::before { background: var(--accent); }
+.stat-cell:nth-child(2)::before { background: var(--green); }
+.stat-cell:nth-child(3)::before { background: var(--accent2); }
+.stat-cell:nth-child(4)::before { background: var(--accent4); }
+.stat-cell .s-label { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--text2); margin-bottom: 8px; }
+.stat-cell .s-val { font-size: 24px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.stat-cell .s-sub { font-size: 11px; color: var(--text2); }
+
+/* ── CREATIVE CARDS ── */
+.creative-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+.creative-card { border: 1px solid var(--border); padding: 16px; background: var(--surface2); border-radius: 10px; }
+.creative-card.winner { border-color: rgba(6, 214, 160, 0.4); background: rgba(6, 214, 160, 0.04); }
+.creative-card.pause { border-color: rgba(239, 35, 60, 0.3); background: rgba(239, 35, 60, 0.03); }
+.c-name { font-size: 11px; font-weight: 600; color: var(--text); margin-bottom: 10px; line-height: 1.4; }
+.c-mets { display: flex; gap: 16px; flex-wrap: wrap; }
+.c-met { font-size: 10px; color: var(--text2); }
+.c-met span { display: block; font-size: 16px; color: var(--text); font-weight: 700; margin-top: 2px; }
+.c-met span.pos { color: var(--green); }
+.c-met span.neg { color: var(--red); }
+.c-note { font-size: 10px; color: var(--text2); margin-top: 10px; opacity: 0.8; }
+
+/* ── ROADMAP ── */
+.roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+.roadmap-col { border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+.roadmap-header { background: var(--accent); padding: 16px 18px; }
+.roadmap-header .r-month { font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255,255,255,0.6); margin-bottom: 4px; }
+.roadmap-header .r-title { font-size: 13px; font-weight: 600; color: #fff; line-height: 1.3; }
+.roadmap-body { padding: 14px 18px; background: var(--surface2); }
+.roadmap-item { font-size: 12px; color: var(--text2); padding: 6px 0; border-bottom: 1px solid var(--border); line-height: 1.5; }
+.roadmap-item:last-child { border-bottom: none; }
+.roadmap-item strong { color: var(--text); }
+
+/* ── FUNNEL VIZ ── */
+.funnel-viz { display: flex; flex-direction: column; gap: 4px; margin: 20px 0; }
+.funnel-stage { display: flex; align-items: stretch; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.funnel-stage-label { width: 90px; min-width: 90px; background: var(--accent); color: #fff; padding: 14px 14px; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; display: flex; align-items: center; font-weight: 600; }
+.funnel-stage-content { flex: 1; padding: 14px 18px; }
+.funnel-stage-content .f-title { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.funnel-stage-content .f-camps { font-size: 11px; color: var(--text2); }
+.funnel-stage-metrics { padding: 14px 18px; display: flex; gap: 20px; border-left: 1px solid var(--border); min-width: 210px; }
+.funnel-met { font-size: 10px; color: var(--text2); text-align: center; }
+.funnel-met span { display: block; font-size: 16px; color: var(--text); font-weight: 700; }
+
+/* ── STACK ── */
+.stack-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 20px 0; }
+.stack-card { border: 1px solid var(--border); background: var(--surface2); padding: 18px; border-radius: 10px; }
+.stack-card .s-tier { font-size: 9px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; font-weight: 600; }
+.stack-card .s-name { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.stack-card .s-desc { font-size: 12px; color: var(--text2); line-height: 1.6; }
+
+/* ── FRAMEWORK TABLE ── */
+.fw-table { display: grid; grid-template-columns: 170px 1fr 1fr 1fr; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin: 20px 0; }
+.fw-cell { padding: 11px 13px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: 12px; color: var(--text2); }
+.fw-cell:last-child { border-right: none; }
+.fw-header { background: var(--surface2); color: var(--text2); font-size: 10px; letter-spacing: 0.8px; text-transform: uppercase; font-weight: 700; }
+.fw-label { background: var(--surface); font-weight: 600; font-size: 11px; color: var(--text); }
+
+/* ── PRIORITY LIST ── */
+.priority-list { margin: 20px 0; }
+.priority-item { display: flex; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+.priority-item:last-child { border-bottom: none; }
+.p-num { font-size: 11px; color: var(--accent); min-width: 24px; padding-top: 2px; font-weight: 700; }
+.p-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+.p-desc { font-size: 12px; color: var(--text2); line-height: 1.65; }
+.p-impact { font-size: 11px; color: var(--accent2); margin-top: 5px; font-style: italic; }
+
+/* ── MISC ── */
+.rule { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+.footnote { font-size: 11px; color: var(--text2); margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); opacity: 0.7; }
+
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; }
+  .page-inner { padding: 32px 20px; }
+  .cover { padding: 40px 20px; }
+  .cover-kpis, .cover-meta { grid-template-columns: 1fr 1fr; }
+  .two-charts, .creative-grid, .roadmap, .stack-grid, .stat-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo">Meta Ads · Mayo 2026</div>
+    <div class="title">Análisis estratégico<br>Calcetines deportivos DTC</div>
+  </div>
+  <div class="sidebar-nav">
+    <button class="nav-item active" onclick="show('cover',this)"><span class="num">—</span>Portada</button>
+    <button class="nav-item" onclick="show('p1',this)"><span class="num">01</span>Performance por campaña y mercado</button>
+    <button class="nav-item" onclick="show('p2',this)"><span class="num">02</span>Objetivos y estructura de funnel</button>
+    <button class="nav-item" onclick="show('p3',this)"><span class="num">03</span>KPIs relevantes</button>
+    <button class="nav-item" onclick="show('p4',this)"><span class="num">04</span>Conclusiones del mes</button>
+    <button class="nav-item" onclick="show('p5',this)"><span class="num">05</span>Siguientes pasos</button>
+    <button class="nav-item" onclick="show('p6',this)"><span class="num">06</span>Análisis creativo</button>
+    <button class="nav-item" onclick="show('p7',this)"><span class="num">07</span>Visión estratégica</button>
+  </div>
+  <div class="sidebar-foot">Período: 01–31 Mayo 2026</div>
+</nav>
+
+<!-- ══════════ MAIN ══════════ -->
+<div class="main">
+
+<!-- ── COVER ── -->
+<div id="cover" class="page active">
+<div class="cover">
+  <div class="cover-top">
+    <div class="cover-label">Ejercicio de selección — Especialista Meta Ads</div>
+    <div class="cover-title">Análisis de campaña<br>Meta Ads · Mayo 2026</div>
+    <div class="cover-sub">Marca de calcetines deportivos DTC · España y Europa</div>
+    <div class="cover-rule"></div>
+    <div class="cover-meta">
+      <div class="cover-meta-item"><div class="label">Período</div><div class="value">01 / 05 / 2026 — 31 / 05 / 2026</div></div>
+      <div class="cover-meta-item"><div class="label">Mercados</div><div class="value">ESP · IT · FR/BE · DE/AT/CH · PT/GR · NL/DK/FI</div></div>
+      <div class="cover-meta-item"><div class="label">Campañas</div><div class="value">13 campañas · 59 ad sets</div></div>
+      <div class="cover-meta-item"><div class="label">Fuente</div><div class="value">Meta Ads Manager — raw export</div></div>
+    </div>
+  </div>
+  <div class="cover-kpis">
+    <div class="kpi-block"><div class="k-label">Inversión total</div><div class="k-val">€22.290</div><div class="k-sub">Mayo 2026</div></div>
+    <div class="kpi-block"><div class="k-label">Revenue atribuido</div><div class="k-val">€60.584</div><div class="k-sub">Valor conversiones Meta</div></div>
+    <div class="kpi-block"><div class="k-label">ROAS blended</div><div class="k-val">2,72×</div><div class="k-sub">Retargeting: 4,07×</div></div>
+    <div class="kpi-block"><div class="k-label">CPA blended</div><div class="k-val">€19,33</div><div class="k-sub">1.153 compras</div></div>
+  </div>
+</div>
+</div>
+
+<!-- ══ P1: PERFORMANCE ══ -->
+<div id="p1" class="page">
+<div class="page-inner">
+  <div class="section-header">
+    <div class="section-num">Punto 01</div>
+    <div class="section-title">Análisis de performance<br>por campaña y mercado</div>
+    <div class="section-intro">Mayo 2026: 13 campañas activas, €22.290 invertidos, €60.584 en revenue atribuido por Meta. Los números globales son sólidos, pero la lectura agregada oculta una dispersión crítica: hay campañas a 4,6× y otras destruyendo valor a 1,67×. El análisis por mercado y tipo revela dónde está el dinero bien y mal invertido.</div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-cell"><div class="s-label">Inversión</div><div class="s-val">€22.290</div><div class="s-sub">13 campañas · 59 ad sets</div></div>
+    <div class="stat-cell"><div class="s-label">Revenue (Meta attr.)</div><div class="s-val">€60.584</div><div class="s-sub">7-day click / 1-day view</div></div>
+    <div class="stat-cell"><div class="s-label">Compras</div><div class="s-val">1.153</div><div class="s-sub">CPA blended: €19,33</div></div>
+    <div class="stat-cell"><div class="s-label">ROAS blended</div><div class="s-val">2,72×</div><div class="s-sub">CVR web: 1,81%</div></div>
+  </div>
+
+  <!-- PREGUNTA 1 -->
+  <h2>¿Qué campañas han funcionado mejor y cuáles peor?</h2>
+  <p>La dispersión de ROAS entre campañas va de <strong>4,62× a 0×</strong>. El ROAS es la métrica principal de eficiencia, pero hay que leerlo junto al revenue generado: el volumen de inversión cambia el peso real de cada campaña en el negocio. El criterio de evaluación también considera el objetivo de cada campaña y el contexto de atribución.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Campaña</th><th>Tipo</th><th>Inversión</th><th>Revenue</th><th>ROAS</th><th>CPA</th><th>Frecuencia</th><th>Lectura</th></tr></thead>
+      <tbody>
+        <tr style="background:var(--surface2);"><td colspan="8" style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);padding:8px 12px;">Testing — TOFU · Laboratorio de creatividades</td></tr>
+        <tr><td>ESP | Testing Creatividades | Prospecting</td><td><span class="pill pill-tst">Testing</span></td><td>€4.097</td><td>€9.264</td><td>2,26×</td><td>€21,34</td><td>1,8×</td><td>ROAS mixto — conviven winners (Video Founder 3,12×) con losers en 0×. Pausar losers urgente y mover winners a Best Creatives.</td></tr>
+        <tr><td>EUR | Testing Creativo | Prospecting</td><td><span class="pill pill-tst">Testing</span></td><td>€3.026</td><td>€8.259</td><td>2,73×</td><td>€21,61</td><td>1,6×</td><td>Mejor ROAS de testing. Video Founder EU (3,64×) y Problema-Solución EU (3,46×) son winners claros — escalar a Best Creatives EUR.</td></tr>
+
+        <tr style="background:var(--surface2);"><td colspan="8" style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);padding:8px 12px;">Prospecting — TOFU · Expansión de mercado</td></tr>
+        <tr><td class="td-strong">EUR | Cluster 2: Francia, Bélgica | Prospecting</td><td><span class="pill pill-pro">Prospecting</span></td><td>€1.794</td><td class="td-neg">€2.993</td><td class="td-neg">1,67×</td><td class="td-neg">€28,94</td><td class="td-warn">3,7×</td><td>Peor ROAS y CTR más bajo de cuenta (0,95%). El creativo no genera click antes de cualquier factor de landing o precio. Puede ser ángulo, formato, mensaje o incluso el idioma del creativo. Testear variables antes de pausar definitivamente.</td></tr>
+        <tr><td>EUR | Cluster 1: Alemania, Suiza, Austria | Prospecting</td><td><span class="pill pill-pro">Prospecting</span></td><td>€1.650</td><td class="td-warn">€3.095</td><td class="td-warn">1,88×</td><td class="td-warn">€30,56</td><td>2,3×</td><td>Sin retargeting propio — CPA estructuralmente alto. El tráfico generado se pierde sin recuperar. Activar BOFU antes de juzgar el mercado.</td></tr>
+        <tr><td>EUR | Cluster 3: País Bajos, Dinamarca, Finlandia</td><td><span class="pill pill-pro">Prospecting</span></td><td>€76</td><td>€187</td><td>2,48×</td><td>€25,18</td><td>—</td><td>Solo 3 compras — datos insuficientes para concluir nada. Dar presupuesto real (€300–500/mes) 3–4 semanas para tener señal válida.</td></tr>
+        <tr><td>EUR | Cluster 4: Portugal, Grecia | Prospecting</td><td><span class="pill pill-pro">Prospecting</span></td><td>€73</td><td>€201</td><td>2,74×</td><td>€18,34</td><td>—</td><td>Solo 4 compras — datos insuficientes. CPA €18,34 es el más bajo entre los cuatro clusters de prospecting (vs €25,18–€30,56 del resto). Vale la pena dar presupuesto real antes de descartar.</td></tr>
+
+        <tr style="background:var(--surface2);"><td colspan="8" style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);padding:8px 12px;">Advantage+ Shopping — MOFU · Escala de winners</td></tr>
+        <tr><td>ESP | Prospecting Adv+ | Best Creatives</td><td><span class="pill pill-adv">Adv+</span></td><td>€2.806</td><td>€7.206</td><td>2,57×</td><td>€19,62</td><td>2,7×</td><td>Base sólida y escalable. Frecuencia sana. Absorber winners de testing para subir ROAS a 2,8–3,0×.</td></tr>
+        <tr><td>KD | ESP | TOFU ADV+ | Cost Cap Winner</td><td><span class="pill pill-adv">Adv+</span></td><td>€1.655</td><td>€4.377</td><td>2,64×</td><td>€18,19</td><td>2,2×</td><td>Control de CPA con rendimiento casi idéntico a Best Creatives. Test A/B pendiente para decidir cuál escalar en junio.</td></tr>
+        <tr><td>IT | Adv+ | Purchase</td><td><span class="pill pill-adv">Adv+</span></td><td>€2.033</td><td class="td-warn">€4.328</td><td class="td-warn">2,13×</td><td class="td-warn">€23,92</td><td>2,8×</td><td>ROAS 2,13× con CTR 1,00% bajo para Adv+. El creativo no está resonando en el mercado italiano. Revisar ángulo y mensaje antes de escalar.</td></tr>
+
+        <tr style="background:var(--surface2);"><td colspan="8" style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);padding:8px 12px;">Retargeting — BOFU · Cierre del funnel</td></tr>
+        <tr><td class="td-strong">ESP | Retargeting | Purchase</td><td><span class="pill pill-rtg">Retargeting</span></td><td>€1.501</td><td class="td-pos">€6.934</td><td class="td-pos">4,62×</td><td class="td-pos">€11,29</td><td class="td-warn">5,4×</td><td>Mejor ROAS de cuenta. Frecuencia 5,4× — pool pequeño y saturándose. Rotar creativos esta semana.</td></tr>
+        <tr><td class="td-strong">EU | Retargeting | Purchase</td><td><span class="pill pill-rtg">Retargeting</span></td><td>€2.998</td><td class="td-pos">€11.984</td><td class="td-pos">4,00×</td><td class="td-pos">€14,07</td><td class="td-neg">6,6×</td><td>Mayor revenue de la cuenta. Frecuencia 6,6× — saturación crítica. Sin rotación de creativos el ROAS empezará a caer en días.</td></tr>
+        <tr><td>IT | Retargeting | Purchase</td><td><span class="pill pill-rtg">Retargeting</span></td><td>€582</td><td class="td-warn">€1.708</td><td class="td-warn">2,94×</td><td>€18,18</td><td>3,4×</td><td>Rentable pero bajo benchmark retargeting (≥4×). Frecuencia sana — el problema es el creativo, no la audiencia. Revisar y escalar.</td></tr>
+
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout positive">
+    <div class="callout-label">⬆ ESP Retargeting · EU Retargeting — los cierres del funnel</div>
+    <div class="callout-text">Son las campañas más eficientes de la cuenta: ROAS 4,62× y 4,00× respectivamente, CPA por debajo de €15. Con solo el 20% del presupuesto total generan €18.918 de revenue — el 31% del total de cuenta. Su ventaja es estructural: le hablan a gente que ya conoce el producto y ha mostrado intención de compra. El problema compartido es la frecuencia (6,6× EU · 5,4× ESP): el pool de audiencia caliente es pequeño y se está saturando. Sin rotación de creativos, su rendimiento empezará a degradarse en pocas semanas.</div>
+  </div>
+
+  <div class="callout positive">
+    <div class="callout-label">⬆ ESP Adv+ Best Creatives — el motor de escala</div>
+    <div class="callout-text">ROAS 2,57× sobre €2.806 con frecuencia sana (2,7×) y CPA €19,62. Es la campaña diseñada para escalar los creativos que valida el testing, con Meta optimizando audiencia y entrega de forma automática. Los winners identificados en testing aún no se han movido aquí — si los absorbe, el ROAS tiene margen de subir. Es el candidato principal para recibir más presupuesto en junio.</div>
+  </div>
+
+  <div class="callout warning">
+    <div class="callout-label">◆ Testing ESP y EU — el laboratorio con demasiado peso</div>
+    <div class="callout-text">Juntos representan el 32% del presupuesto (€7.122) y generan €17.520 de revenue con ROAS 2,26× y 2,73× respectivamente. Su valor no está en el ROAS actual sino en los winners que identifican: Video Founder, Problema-Solución y Correr+Precio han demostrado funcionar. El problema es que conviven con 15 ad sets con ROAS &lt;1,5× y gasto ≥€50 — están arrastrando la media. Pausar los losers ya identificados liberaría ~€1.450 de presupuesto de testing hacia campañas con retorno demostrado.</div>
+  </div>
+
+  <div class="callout negative">
+    <div class="callout-label">⬇ EUR | Cluster 2: Francia, Bélgica | Prospecting | Best Creat · EUR | Cluster 1: Alemania, Suiza, Austria | Prospecting | Best Creat</div>
+    <div class="callout-text">Son los dos casos que más lastran la eficiencia global, pero por razones distintas. <strong>FR/BE</strong> (ROAS 1,67× · CTR 0,95%): la audiencia no hace click — señal de que el creativo no conecta antes de que entre en juego ningún otro factor. Puede ser ángulo, formato, mensaje o incluso el idioma del creativo — hay que testear antes de pausar. <strong>DE/AT/CH</strong> (ROAS 1,88× · CPA €30,56): el problema es estructural, no creativo. Sin retargeting propio, todo el tráfico generado se pierde sin recuperar. El CPA elevado no es culpa de la campaña de prospecting — es el coste de no tener BOFU. Bajo el ROAS de break-even asumido (2,2–2,5×), ambos mercados están en zona de pérdida. El criterio de acción distinto responde a la causa: FR/BE falla antes del click (problema creativo — nuevo brief); DE/AT/CH falla después del click (problema estructural — añadir BOFU). Son diagnósticos distintos que requieren soluciones distintas.</div>
+  </div>
+
+  <!-- PREGUNTA 3 -->
+  <h2>Diferencias de rendimiento: prospecting vs retargeting</h2>
+  <p>La comparativa directa de ROAS entre prospecting (2,0–2,7×) y retargeting (4,0–4,6×) es real pero incompleta. Hay dos capas de contexto que cambian la lectura.</p>
+
+  <p><strong>Atribución last-click.</strong> Meta asigna el 100% del crédito al último anuncio que generó el click de compra. En un funnel donde el usuario ve prospecting, luego retargeting, y compra desde retargeting — Meta le da todo el mérito al retargeting. El ROAS de prospecting está estructuralmente subvaluado por el modelo de atribución, no porque el canal no aporte valor.</p>
+
+  <p><strong>Dependencia de funnel.</strong> Prospecting y retargeting no compiten por el mismo objetivo: prospecting construye el pool de audiencia caliente que retargeting después convierte. Sin prospecting activo, el pool de visitantes y ATCs se reduce en semanas y el ROAS de retargeting colapsa solo. Son vasos comunicantes, no alternativas.</p>
+
+  <div class="chart-wrap">
+    <div class="chart-title">ROAS por tipo de campaña (atribución last-click Meta)</div>
+    <div class="chart-caption">El ROAS superior de retargeting refleja tanto su mayor eficiencia real como el sesgo del modelo de atribución. La comparativa directa no determina por sí sola dónde asignar más presupuesto.</div>
+    <div class="chart-canvas-wrap"><canvas id="typeChart"></canvas></div>
+  </div>
+
+  <div class="callout neutral">
+    <div class="callout-label">La señal que sí podemos leer: la frecuencia de retargeting</div>
+    <div class="callout-text">Frecuencia = impresiones / alcance. Una frecuencia alta en retargeting indica que Meta le está mostrando el mismo anuncio muchas veces a las mismas personas — señal de que el pool de audiencia caliente es pequeño en relación al presupuesto asignado. ESP Retargeting está a 5,4×, EU Retargeting a 6,6×. Esto no indica que haya sobra de audiencia caliente: indica lo contrario. El pool se está quemando. La solución de corto plazo es rotar creatividades; la de mediano plazo es crecer el pool con más tráfico de calidad desde prospecting.</div>
+  </div>
+
+
+
+  <hr class="rule">
+  <h2>Análisis por mercado: funnel y oportunidades de escala</h2>
+  <p>Los tres mercados activos (España, Europa, Italia) tienen estructuras de funnel muy distintas — y esa diferencia explica casi toda la dispersión de eficiencia. El ROAS blended de España (2,76×) e Italia (2,31×) no refleja que España sea un mercado mejor: refleja que España tiene tres etapas de conversión activas mientras Italia tiene solo dos y los clusters europeos dependen de un retargeting pan-EU que no puede optimizar por mercado.</p>
+
+  <div class="chart-wrap">
+    <div class="chart-title">Inversión vs Revenue por mercado</div>
+    <div class="chart-caption">Los tres mercados mueven volumen similar (ESP €10k, EU €9,6k en inversión) pero con estructuras de funnel muy distintas. El gap de revenue refleja la completitud del funnel, no solo la calidad del mercado.</div>
+    <div class="chart-canvas-wrap"><canvas id="mktChart"></canvas></div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Mercado</th><th>Inversión</th><th>Revenue</th><th>ROAS blended</th><th>Etapas activas</th><th>Gap principal</th><th>Palanca de escala</th></tr></thead>
+      <tbody>
+        <tr><td class="td-strong">España</td><td>€10.059 (45%)</td><td class="td-pos">€27.781</td><td class="td-pos">2,76×</td><td>Testing → Adv+ → Retargeting</td><td>2 Adv+ compitiendo en misma subasta</td><td>Consolidar en 1 Adv+ y subir presupuesto</td></tr>
+        <tr><td class="td-strong">Europa (EU/EUR)</td><td>€9.617 (43%)</td><td>€26.719</td><td>2,78×</td><td>Testing + Clusters (prospecting) + Retargeting pan-EU</td><td>Sin retargeting por cluster — tráfico no recuperado por mercado</td><td>Activar BOFU por cluster cuando haya creative winner validado</td></tr>
+        <tr><td>Italia</td><td>€2.615 (12%)</td><td class="td-warn">€6.036</td><td class="td-warn">2,31×</td><td>Adv+ → Retargeting</td><td>Sin testing propio — creativos no optimizados para IT</td><td>Lanzar testing IT para alimentar Adv+ con winners locales</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout positive">
+    <div class="callout-label">⬆ España — el único mercado con funnel completo</div>
+    <div class="callout-text">Testing identifica winners → Best Creatives los escala en Adv+ → Retargeting recupera a quienes no compraron. Es la única cuenta donde las tres etapas se retroalimentan. El cuello de botella actual son los dos Adv+ compitiendo en la misma subasta (ESP Best Creatives y Cost Cap): Meta recomienda una sola ASC por mercado. Consolidarlos en una campaña y aumentar presupuesto es la palanca de escala más clara para junio.</div>
+  </div>
+
+  <div class="callout warning">
+    <div class="callout-label">◆ Europa — retargeting pan-EU como parche estructural</div>
+    <div class="callout-text">EU Retargeting (4,00× ROAS · €11.984 revenue) está recuperando tráfico de todos los clusters europeos en un solo pool. Es eficiente ahora, pero tiene dos limitaciones: frecuencia en 6,6× (saturación crítica) y no puede segmentar por mercado para personalizar mensaje. El camino de madurez es construir retargeting por cluster una vez que cada mercado tenga un creative winner validado — empezando por DE/AT/CH que ya tiene €1.650 de inversión en prospecting mensual.</div>
+  </div>
+
+  <div class="callout negative">
+    <div class="callout-label">⬇ Italia — funnel sin base creativa propia</div>
+    <div class="callout-text">IT Adv+ (2,13× ROAS · CTR 1,00%) está corriendo creativos genéricos en un mercado que puede requerir un ángulo distinto. Sin testing IT activo, no hay pipeline para encontrar qué mensaje conecta. IT Retargeting cierra el funnel (2,94×) pero el pool de entrada es pequeño. La inversión es correcta (€2.615/mes) pero la estructura no está optimizada: añadir testing IT con €500–800/mes generaría los inputs creativos que el Adv+ necesita para subir de 2,13× a 2,7–3,0×.</div>
+  </div>
+
+
+</div>
+</div>
+
+<!-- ══ P2: FUNNEL ══ -->
+<div id="p2" class="page">
+<div class="page-inner">
+  <div class="section-header">
+    <div class="section-num">Punto 02</div>
+    <div class="section-title">Objetivos de las campañas<br>y estructura de funnel</div>
+    <div class="section-intro">A partir del naming de campañas y ad sets, y del comportamiento de los datos, se puede reconstruir la estrategia de funnel. Hay una estructura TOFU / MOFU / BOFU reconocible, aunque con gaps relevantes en mercados europeos.</div>
+  </div>
+
+  <h2>Mapa de campañas por etapa del funnel</h2>
+  <p>La lectura del naming revela los objetivos: "Prospecting" y "Testing" apuntan a adquisición de nuevas audiencias (TOFU); "Adv+ Best Creatives" y "Cost Cap" operan como conversión broad (MOFU); "Retargeting Purchase" recupera audiencias calientes (BOFU). La campaña "Promo Día del Padre/Madre" es un evento transversal que mezcla prospecting y retargeting bajo una oferta estacional.</p>
+
+  <div class="funnel-viz">
+    <div class="funnel-stage">
+      <div class="funnel-stage-label">TOFU</div>
+      <div class="funnel-stage-content">
+        <div class="f-title">Testing Creatividades (ESP + EUR)</div>
+        <div class="f-camps">Objetivo: validar ángulos creativos y mensajes en prospecting broad · 59 ad sets de creatividades individuales</div>
+      </div>
+      <div class="funnel-stage-metrics">
+        <div class="funnel-met"><span>€7.122</span>32% budget</div>
+        <div class="funnel-met"><span>2,46×</span>ROAS</div>
+        <div class="funnel-met"><span>€21,45</span>CPA</div>
+      </div>
+    </div>
+    <div class="funnel-stage">
+      <div class="funnel-stage-label">TOFU</div>
+      <div class="funnel-stage-content">
+        <div class="f-title">Prospecting Clusters EUR (DE/AT/CH · FR/BE · NL/DK/FI · PT/GR)</div>
+        <div class="f-camps">Objetivo: expansión geográfica · 1 ad set por cluster, Adv+ targeting automático por países</div>
+      </div>
+      <div class="funnel-stage-metrics">
+        <div class="funnel-met"><span>€3.594</span>16,1% budget</div>
+        <div class="funnel-met"><span>1,79×</span>ROAS</div>
+        <div class="funnel-met"><span>€29,32</span>CPA</div>
+      </div>
+    </div>
+    <div class="funnel-stage">
+      <div class="funnel-stage-label">MOFU</div>
+      <div class="funnel-stage-content">
+        <div class="f-title">Adv+ Best Creatives (ESP · IT) + TOFU Adv+ Cost Cap ESP</div>
+        <div class="f-camps">Objetivo: conversión con creativos validados · Adv+ shopping, Meta optimiza audiencia y entrega · Cost Cap €23 en variante ESP · Nota: "TOFU" en el nombre de campaña es un rótulo del cliente, no la función real — Adv+ optimiza para compra y actúa en MOFU/BOFU independientemente del nombre</div>
+      </div>
+      <div class="funnel-stage-metrics">
+        <div class="funnel-met"><span>€6.494</span>29,1% budget</div>
+        <div class="funnel-met"><span>2,45×</span>ROAS</div>
+        <div class="funnel-met"><span>€20,36</span>CPA</div>
+      </div>
+    </div>
+    <div class="funnel-stage">
+      <div class="funnel-stage-label">BOFU</div>
+      <div class="funnel-stage-content">
+        <div class="f-title">Retargeting Purchase (ESP · IT · EU pan-europeo)</div>
+        <div class="f-camps">Objetivo: recuperación de visitantes, ATC y checkout · Custom audiences por comportamiento + catálogo dinámico</div>
+      </div>
+      <div class="funnel-stage-metrics">
+        <div class="funnel-met"><span>€5.081</span>22,8% budget</div>
+        <div class="funnel-met"><span>4,07×</span>ROAS</div>
+        <div class="funnel-met"><span>€13,41</span>CPA</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout neutral">
+    <div class="callout-label">Por qué el ROAS de Adv+ (2,45×) no supera al Testing (2,46×)</div>
+    <div class="callout-text">Aparentemente contradictorio: la etapa diseñada para escalar winners no supera en ROAS a la etapa de exploración. La explicación está en la composición del blended. Dentro de España la relación es la esperada — ESP Testing 2,26× &lt; ESP Adv+ 2,57–2,64×. Pero IT Adv+ (2,13×), que corre creativos genéricos sin testing propio que los optimice, arrastra el promedio de MOFU hacia abajo. En paralelo, EUR Testing tiene ad sets muy fuertes (EU Video Founder 3,64×, EU Problema-Solución 3,46×) que inflan el blended de Testing hacia arriba. El tercer factor: los winners de testing aún no han migrado a Best Creatives — una vez que lo hagan, el gap debería normalizarse.</div>
+  </div>
+
+  <h2>¿Está bien definida la estrategia?</h2>
+  <p>La arquitectura existe y es coherente en concepto. <strong>España tiene el funnel más completo</strong>: testing → Adv+ Best Creatives → retargeting. Italia tiene Adv+ y retargeting activos pero carece de testing propio, lo que limita el pipeline de creativos que alimenta su Adv+. Los clusters europeos tienen solo el primer eslabón, sin nada debajo.</p>
+
+  <div class="callout positive">
+    <div class="callout-label">Lo que funciona — España</div>
+    <div class="callout-text">ESP tiene la estructura más madura: testing activo para validar creativos, Adv+ para escalar los ganadores, y retargeting por comportamiento para cerrar. El ROAS blended de España (2,76×) con el mayor volumen de cuenta indica que la estructura aguanta la inversión sin perder eficiencia. Es el único mercado donde las tres etapas se retroalimentan de forma sistemática.</div>
+  </div>
+
+  <div class="callout negative">
+    <div class="callout-label">El gap estructural — Clusters europeos sin BOFU propio</div>
+    <div class="callout-text">Los cuatro clusters europeos (DE/AT/CH, FR/BE, NL/DK/FI, PT/GR) tienen solo prospecting. Todo el tráfico generado cae en EU Retargeting, que sí segmenta por temperatura de audiencia (PV, ATC, etc.) pero agrupa todos los mercados en un mismo pool sin diferenciación geográfica. Esto no es un problema de eficiencia inmediata — EU Retargeting funciona a 4,00× — sino de personalización: FR/BE y DE/AT/CH reciben el mismo mensaje de retargeting aunque sean mercados con perfiles de cliente distintos. A medida que cada cluster genere volumen suficiente, separar el retargeting por mercado permitiría adaptar la comunicación a cada audiencia, lo que tiene potencial de mejorar tanto CTR como conversión.</div>
+  </div>
+
+  <div class="callout warning">
+    <div class="callout-label">Europa: estructura asimétrica con margen de madurez</div>
+    <div class="callout-text">La arquitectura EU tiene una asimetría interesante: el testing es general (EUR | Testing Creativo valida para toda Europa), el prospecting se segmenta por cluster (FR/BE, DE/AT/CH, NL/DK/FI, PT/GR con control individual de gasto y lectura), pero el retargeting vuelve a generalizarse en una única campaña pan-EU. Esto pierde toda la segmentación conseguida en prospecting: FR/BE y DE/AT/CH comparten pool, creativo y CPA objetivo. A medida que los clusters crezcan en volumen, la evolución natural es separar el retargeting por mercado para personalizar mensaje y controlar frecuencia por audiencia. DE/AT/CH, con €1.650/mes de prospecting, ya tiene masa crítica suficiente para empezar.</div>
+  </div>
+
+  <div class="callout warning">
+    <div class="callout-label">Observación — Testing sobredimensionado</div>
+    <div class="callout-text">El 32% del presupuesto en testing tiene sentido en una fase de exploración intensiva, pero implica que casi un tercio de la inversión está en modo aprendizaje. En una cuenta en fase de escalado activo, el ratio óptimo de testing suele ser 15–20%. La corrección no es cortar testing ciegamente: es asegurarse de que los winners salen de testing y entran en Best Creatives de forma sistemática. Sin ese pipeline activo, reducir testing solo reduce el aprendizaje sin mejorar el ROAS blended.</div>
+  </div>
+
+  <h2>Distribución de presupuesto por etapa</h2>
+  <div class="chart-wrap">
+    <div class="chart-title">Inversión y ROAS por etapa del funnel</div>
+    <div class="chart-caption">La distribución actual es top-heavy: el 47,8% va a TOFU frente al 22,8% de BOFU, que es la etapa de mayor retorno demostrado.</div>
+    <div class="chart-canvas-wrap"><canvas id="funnelChart"></canvas></div>
+  </div>
+
+  <h2>Embudo de conversión: dónde se pierde el cliente</h2>
+  <p>El export de Meta incluye todos los pasos del funnel hasta compra, incluido el evento <em>Checkout iniciado</em>. El mayor cuello de botella está en <strong>ATC → Checkout iniciado</strong>: el 71,5% de quienes añaden al carrito abandona antes de iniciar el pago — señal de fricción de precio, shipping o proceso de compra. El paso de <strong>Checkout → Compra</strong> pierde otro 60,7%, aunque aquí el retargeting de carrito abandonado tiene impacto directo.</p>
+
+  <div class="chart-wrap">
+    <div class="chart-title">Embudo de conversión — Mayo 2026 (escala logarítmica)</div>
+    <div class="chart-caption">5,55M impresiones → 63.796 clics → 60.443 visitas LP → 10.292 ATC → 2.931 checkouts → 1.153 compras. El mayor drop-off es ATC → Checkout (−71,5%), seguido de Checkout → Compra (−60,7%). Visitas LP calculadas con Outbound Clicks (proxy de carga real de página).</div>
+    <div class="chart-canvas-wrap"><canvas id="funnelConvChart"></canvas></div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Etapa</th><th>Volumen</th><th>Tasa de paso</th><th>Lectura</th></tr></thead>
+      <tbody>
+        <tr><td>Impresiones → Clics</td><td>5,55M → 63.796</td><td class="td-strong">1,15% CTR</td><td>Normal para paid social en ecommerce de nicho</td></tr>
+        <tr><td>Clics → Visitas LP</td><td>63.796 → 60.443</td><td>94,7% llegan</td><td>5,3% rebota antes de cargar — pérdida mínima, velocidad de página correcta</td></tr>
+        <tr><td>Visitas LP → Add to Cart</td><td>60.443 → 10.292</td><td class="td-warn">17,0% ATC rate</td><td>Razonable para DTC de nicho; fricción de precio o duda sobre el producto</td></tr>
+        <tr><td>ATC → Checkout iniciado</td><td>10.292 → 2.931</td><td class="td-neg">28,5% pasan a checkout</td><td>El 71,5% abandona el carrito sin iniciar checkout — el mayor sumidero del funnel · oportunidad de email/retargeting</td></tr>
+        <tr><td>Checkout → Compra</td><td>2.931 → 1.153</td><td class="td-warn">39,3% purchase rate</td><td>Alto abandono en checkout; posible fricción en pago o shipping</td></tr>
+        <tr><td>Click → Compra (CVR web)</td><td>63.796 → 1.153</td><td class="td-strong">1,81%</td><td>Por encima del benchmark DTC de nicho (~1,5%)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  </div>
+</div>
+
+<!-- ══ P3: KPIs ══ -->
+<div id="p3" class="page">
+<div class="page-inner">
+  <div class="section-header">
+    <div class="section-num">Punto 03</div>
+    <div class="section-title">KPIs relevantes</div>
+    <div class="section-intro">No todas las métricas tienen el mismo peso según la etapa del funnel y el objetivo de cada campaña. Definir qué medir —y qué ignorar— es tan importante como leer los números correctamente.</div>
+  </div>
+
+  <h2>Upper funnel vs lower funnel: métricas distintas</h2>
+  <p>El error más común en la lectura de cuentas de Meta es evaluar todas las campañas con las mismas métricas. Una campaña de testing de creatividades en prospecting no se optimiza igual que una de retargeting de catálogo. Los KPIs deben alinearse con el objetivo de cada etapa.</p>
+
+  <div class="roadmap" style="margin:20px 0;">
+    <div class="roadmap-col">
+      <div class="roadmap-header">
+        <div class="r-month">TOFU · Testing</div>
+        <div class="r-title">Validar ángulos creativos</div>
+      </div>
+      <div class="roadmap-body">
+        <div class="roadmap-item"><strong>KPI primario</strong> CTR link ≥ 1,0% · ATC rate ≥ 12%</div>
+        <div class="roadmap-item"><strong>ROAS objetivo</strong> 1,5–2,0× (semilla)</div>
+        <div class="roadmap-item"><strong>Frecuencia máx.</strong> 2,5× — rotar si supera</div>
+        <div class="roadmap-item"><strong>Señal de alarma</strong> CTR alto + CVR baja = tráfico de baja calidad</div>
+      </div>
+    </div>
+    <div class="roadmap-col">
+      <div class="roadmap-header">
+        <div class="r-month">MOFU · Adv+</div>
+        <div class="r-title">Escalar winners</div>
+      </div>
+      <div class="roadmap-body">
+        <div class="roadmap-item"><strong>KPI primario</strong> ROAS ≥ 2,5× · CPA ≤ €22</div>
+        <div class="roadmap-item"><strong>ROAS objetivo</strong> 2,5–3,0×</div>
+        <div class="roadmap-item"><strong>Frecuencia máx.</strong> 3,5× — rotar si supera</div>
+        <div class="roadmap-item"><strong>Señal de alarma</strong> ROAS cae al subir presupuesto</div>
+      </div>
+    </div>
+    <div class="roadmap-col">
+      <div class="roadmap-header">
+        <div class="r-month">BOFU · Retargeting</div>
+        <div class="r-title">Cerrar el funnel</div>
+      </div>
+      <div class="roadmap-body">
+        <div class="roadmap-item"><strong>KPI primario</strong> ROAS ≥ 4,0× · CPA ≤ €15</div>
+        <div class="roadmap-item"><strong>ROAS objetivo</strong> ≥ 4,0×</div>
+        <div class="roadmap-item"><strong>Frecuencia máx.</strong> 5× — rotar si supera este umbral</div>
+        <div class="roadmap-item"><strong>Señal de alarma</strong> Frecuencia > 5× = fatiga creativa</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Métricas ausentes en el dataset</h2>
+  <p>El export de Meta Ads Manager proporciona datos a nivel de rendimiento de campaña, pero hay métricas críticas para un análisis completo que no están disponibles en este dataset. Las señalo explícitamente porque condicionan la validez de algunas de las recomendaciones de este informe.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Métrica ausente</th><th>Por qué es crítica</th><th>Cómo obtenerla</th></tr></thead>
+      <tbody>
+        <tr><td class="td-strong">nCAC (nuevo cliente)</td><td>El ROAS incluye clientes recurrentes. El CAC real de adquisición de cliente nuevo puede ser 2–3× el CPA que vemos.</td><td>Shopify → filtro first-time purchase por campaña (UTMs)</td></tr>
+        <tr><td class="td-strong">MER (Marketing Efficiency Ratio)</td><td>Revenue Shopify total / Inversión total Meta. Corrige la sobreatribución de plataforma y da el retorno real del canal.</td><td>Dashboard Shopify / StoreHero / GoMarble</td></tr>
+        <tr><td class="td-strong">Hook rate (3-sec video views / impr.)</td><td>Permite evaluar creativos en los primeros euros de gasto, antes de que generen datos de conversión.</td><td>Meta Ads Manager → columnas personalizadas</td></tr>
+        <tr><td class="td-strong">Datos a nivel ad (no ad set)</td><td>Actualmente solo vemos el ad set. No se puede declarar winner creativo sin datos desagregados al nivel del anuncio.</td><td>Exportar con nivel de granularidad: ad</td></tr>
+        <tr><td class="td-strong">AOV y margen de contribución</td><td>Sin conocer el margen, no se puede calcular el ROAS de break-even. Una suposición de margen 40% implica ROAS mínimo de 2,5×.</td><td>P&L del cliente / Shopify</td></tr>
+        <tr><td>LTV 12 meses</td><td>Si el LTV supera €100, podemos permitir CAC más altos en mercados nuevos como DE o FR.</td><td>Cohort analysis en Shopify / Klaviyo</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout neutral">
+    <div class="callout-label">Supuesto de trabajo</div>
+    <div class="callout-text">Para este análisis asumo un margen de contribución del 40–45%, lo que implica un ROAS de break-even de aproximadamente 2,2–2,5×. Bajo este supuesto, las campañas de prospecting EUR (FR/BE: 1,67×, DE/AT/CH: 1,88×) están operando en zona de pérdida. Confirmar los márgenes reales con el cliente es la primera acción antes de cualquier decisión de escalado o pausa.</div>
+  </div>
+
+
+  <div class="callout neutral">
+    <div class="callout-label">Píxel y medición — fuera del alcance de este export</div>
+    <div class="callout-text">El raw data de Ads Manager no permite auditar la calidad del píxel ni la configuración de Events Manager. Para una auditoría completa de medición habría que revisar directamente en Business Manager: deduplicación de eventos, cobertura del píxel por mercado, configuración de la API de Conversiones y match rate. Con solo el export, no es posible saber si los eventos de compra están correctamente atribuidos o si hay duplicación entre píxel y CAPI.</div>
+  </div>
+</div>
+</div>
+
+<!-- ══ P4: CONCLUSIONES ══ -->
+<div id="p4" class="page">
+<div class="page-inner">
+  <div class="section-header">
+    <div class="section-num">Punto 04</div>
+    <div class="section-title">Conclusiones del mes</div>
+    <div class="section-intro">Mayo deja aprendizajes claros en tres áreas: qué estructura de canal funciona y cuál no, qué ángulos creativos resuenan con la audiencia, y qué problemas estructurales hay que resolver antes de escalar.</div>
+  </div>
+
+  <h2>Lo que ha funcionado bien</h2>
+
+  <div class="callout positive">
+    <div class="callout-label">El retargeting es el motor de eficiencia de la cuenta</div>
+    <div class="callout-text">Las tres campañas de retargeting generan ROAS 4,07× blended con CPA €13,41. ESP Retargeting lidera en eficiencia por euro (4,62× · CPA €11,29); EU Retargeting genera el mayor revenue de la cuenta (€11.984) con un ROAS también alto (4,00×) gracias a un mayor volumen de inversión. Ambas funcionan bien — la diferencia es de volumen, no de rendimiento. El problema compartido: frecuencias de 6,6× (EU) y 5,4× (ESP) indican que el pool de audiencia caliente se está quemando. Sin rotación de creativos en los próximos 7–10 días, el ROAS de estas campañas empezará a degradarse.</div>
+  </div>
+
+  <div class="callout positive">
+    <div class="callout-label">El formato Video Founder es el claro ganador creativo</div>
+    <div class="callout-text">Los ad sets basados en contenido de founder (narración directa a cámara con mensajes de problema–solución y contexto de uso en running) dominan el ranking en ambos mercados de testing. En España, <em>Idea Regalo</em> genera 3,12× con €1.023 de gasto. En Europa, <em>Mantenimiento en el tiempo</em> cierra a 3,64× con €842. El patrón es consistente y replicable: el producto necesita ser explicado antes de ser deseado, y el founder format hace esa educación de forma eficiente.</div>
+  </div>
+
+  <div class="callout positive">
+    <div class="callout-label">España: la estructura de funnel completa da resultados</div>
+    <div class="callout-text">Con testing activo, dos campañas Adv+ y retargeting funcionando en paralelo, España es el único mercado donde las tres etapas se retroalimentan. ROAS blended de 2,76× sobre €10.059 de inversión demuestra que la estructura aguanta la inversión sin perder eficiencia. La oportunidad inmediata: los dos Adv+ (Best Creatives y Cost Cap) están compitiendo en la misma subasta, lo que infla el CPM. Consolidarlos en una sola campaña antes de subir presupuesto es la palanca de escala más directa.</div>
+  </div>
+
+  <h2>Lo que no ha funcionado</h2>
+
+  <div class="callout negative">
+    <div class="callout-label">FR/BE: el creativo no conecta con la audiencia</div>
+    <div class="callout-text">Con ROAS 1,67× y el CTR más bajo de la cuenta (0,95%), Francia y Bélgica son el mercado con peor señal creativa. El click bajo ocurre antes de cualquier factor de landing o precio — el problema está en el anuncio. Puede ser el ángulo, el formato, el mensaje o incluso el idioma del creativo. La frecuencia en 3,7× para prospecting indica además que el mismo creativo ineficiente se repite demasiado. Antes de pausar, testear nuevas variantes y medir si el CTR sube.</div>
+  </div>
+
+  <div class="callout negative">
+    <div class="callout-label">Italia: funnel sin base creativa propia</div>
+    <div class="callout-text">IT Adv+ muestra ROAS 2,13× con CTR 1,00% — bajo para una campaña Advantage+. El problema de fondo es estructural: no hay testing IT activo, así que el Adv+ está corriendo creativos genéricos sin un pipeline que los optimice para el mercado italiano. IT Retargeting cierra el funnel (2,94×) pero el pool de entrada es pequeño. Sin testing propio, Italia no puede mejorar de forma sistemática.</div>
+  </div>
+
+  <div class="callout negative">
+    <div class="callout-label">Ángulos sin narrativa ni contexto no convierten en cold audience</div>
+    <div class="callout-text"><em>EU_Usp Calcetines</em>: ROAS 0,36×. <em>EU_Reseña</em>: 0 compras. <em>EU_Foto Producto + Prueba Social</em>: 0 compras. El calcetín deportivo es un producto que necesita ser explicado antes de ser deseado. Un formato estático que muestra el producto o cita una reseña no genera intención de compra en audiencia fría. El precio como único gancho tampoco funciona: <em>ES_Precio</em> cierra a 0,96×. El contenido que educa sobre el problema (ampollas, desgaste, rendimiento) antes de presentar la solución convierte significativamente mejor.</div>
+  </div>
+
+  <h2>Saturación de audiencias — alerta urgente</h2>
+  <p>La frecuencia es la métrica de salud más crítica en retargeting. Por encima de 5× el rendimiento empieza a caer; por encima de 7× la saturación es activa. EU Retargeting ya tiene ad sets superando ambos umbrales.</p>
+
+  <div class="chart-wrap">
+    <div class="chart-title">Frecuencia por campaña</div>
+    <div class="chart-caption">Línea amarilla: umbral de alerta (5×). Línea roja: saturación crítica (7×). EU Retargeting y ESP Retargeting están ambos en zona de riesgo.</div>
+    <div class="chart-canvas-wrap"><canvas id="freqChart"></canvas></div>
+    <div class="chart-note">EU Retargeting ad set "Catálogo": 7,98× · "WARM EU 60PV": 5,27× · ESP "Catálogo": 6,0× · ESP "WARM30": 4,8×</div>
+  </div>
+
+  <div class="callout negative">
+    <div class="callout-label">Acción inmediata requerida — rotar creativos en retargeting</div>
+    <div class="callout-text">Con frecuencias de 7,98× y 6,0×, las audiencias de retargeting EU y ESP están en zona de quemado activo. Las campañas que hoy generan el mayor revenue de la cuenta van a degradarse si no se actúa esta semana. Dos acciones concretas: (1) introducir 3–5 variantes nuevas de creatividades de retargeting, priorizando formatos distintos al catálogo; (2) ampliar las ventanas de audiencia (de 30d/60d a 60d/90d) para refrescar el pool disponible.</div>
+  </div>
+
+  <h2>¿Es correcta la distribución de presupuesto entre mercados?</h2>
+  <p>Parcialmente. España con el 45% del gasto tiene sentido: es el mercado más maduro, con la estructura de funnel más completa. Europa invierte €9.617 (43%) con retargeting pan-EU activo — el problema no es que el tráfico se pierda, sino que todos los clusters comparten el mismo pool de retargeting sin segmentación por mercado, lo que limita la personalización del mensaje. FR/BE consume €1.794 con ROAS 1,67× — el nivel más bajo de la cuenta — y debería reformularse creativamente antes de seguir invirtiendo a ese ritmo.</p>
+
+  <div class="chart-wrap">
+    <div class="chart-title">Inversión vs Revenue por mercado</div>
+    <div class="chart-caption">España y Europa mueven volumen similar de inversión pero con estructuras de funnel distintas. Italia, con menor inversión, refleja el potencial de un mercado con funnel parcial que aún no ha sido optimizado.</div>
+    <div class="chart-canvas-wrap"><canvas id="mktDoubleChart"></canvas></div>
+  </div>
+</div>
+</div>
+<!-- ══ P5: SIGUIENTES PASOS ══ -->
+<div id="p5" class="page">
+<div class="page-inner">
+  <div class="section-header">
+    <div class="section-num">Punto 05</div>
+    <div class="section-title">Siguientes pasos<br>y recomendaciones</div>
+    <div class="section-intro">Plan de acción para junio con prioridades ordenadas por impacto y urgencia. Las recomendaciones se dividen en acciones inmediatas (primera semana) y cambios estructurales (resto del mes).</div>
+  </div>
+
+  <h2>Acciones inmediatas — primera semana</h2>
+  <div class="priority-list">
+    <div class="priority-item">
+      <div class="p-num">01</div>
+      <div class="p-content">
+        <div class="p-title">Rotar creatividades en retargeting ESP y EU</div>
+        <div class="p-desc">Frecuencias de 7,98× y 6,0× requieren acción inmediata. Introducir mínimo 3–5 variantes nuevas en cada campaña de retargeting. Las creatividades para retargeting deben tener un tono diferente al prospecting: más directas, más urgentes, con oferta o razón de compra clara (no el mismo video founder que ven en prospecting).</div>
+        <div class="p-impact">Impacto: evitar degradación del mejor activo de la cuenta. Sin acción, el ROAS de retargeting caerá un 15–25% en 2–3 semanas.</div>
+      </div>
+    </div>
+    <div class="priority-item">
+      <div class="p-num">02</div>
+      <div class="p-content">
+        <div class="p-title">Pausar FR/BE o restructurar a mínimo experimental</div>
+        <div class="p-desc">Con ROAS 1,67× y CTR 0,95%, no tiene sentido mantener €1.794/mes en este mercado en la configuración actual. Opciones: (a) pausar y reasignar presupuesto a ESP/retargeting, (b) reducir a €300–400/mes con creatividades completamente nuevas para validar si el problema es el mensaje o el mercado.</div>
+        <div class="p-impact">Impacto directo: €1.400–1.800 mensuales liberados para campañas con ROAS demostrado.</div>
+      </div>
+    </div>
+    <div class="priority-item">
+      <div class="p-num">03</div>
+      <div class="p-content">
+        <div class="p-title">Mover Video Founder ganadores a ESP Adv+ Best Creatives</div>
+        <div class="p-desc">Los ad sets de testing con ROAS ≥ 2,8× y ≥ 5 compras son candidatos a winner: <em>Idea Regalo</em>, <em>Correr+Precio</em> y <em>Correr+Ampollas</em>. Incorporarlos a Best Creatives y subir presupuesto. Importante: no todos los ad sets de Video Founder son winners — <em>ES_Mantenimiento en el tiempo</em> cierra a 1,15× con €229 gastados y debe pausarse. El ángulo funciona en EU (3,64×) pero la ejecución ESP no está rindiendo igual.</div>
+        <div class="p-impact">Objetivo: subir el ROAS de ESP Adv+ de 2,57× a 2,8–3,0× con mejores creativos alimentando el inventario.</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Cambios estructurales — junio</h2>
+  <div class="priority-list">
+    <div class="priority-item">
+      <div class="p-num">04</div>
+      <div class="p-content">
+        <div class="p-title">Crear retargeting por mercado para clusters europeos</div>
+        <div class="p-desc">DE/AT/CH ha generado tráfico warm durante meses de prospecting sin retargeting propio. Crear una campaña de retargeting por cluster (o al menos para Alemania como mercado prioritario de entre los clusters) con audiencias de PV 30d + ATC 60d. El pan-EU actual no es suficiente: agrupa mercados con comportamientos y contextos de compra distintos en una sola audiencia.</div>
+        <div class="p-impact">El beneficio no es reducir el CPA de prospecting (la atribución se redistribuirá entre campañas) sino personalizar el mensaje de cierre por mercado y controlar frecuencia de forma independiente. DE/AT/CH con €1.650/mes de prospecting ya tiene masa crítica para soportarlo.</div>
+      </div>
+    </div>
+    <div class="priority-item">
+      <div class="p-num">05</div>
+      <div class="p-content">
+        <div class="p-title">Reducir presupuesto de testing del 32% al 15–18%</div>
+        <div class="p-desc">El testing ha identificado ganadores claros este mes. No hace falta mantener 30+ ad sets activos simultáneamente. Pausar todos los creativos con gasto ≥€50 y ROAS <1,5× (15 ad sets identificados, detallados en Punto 06), y concentrar el presupuesto de testing en validar 6–8 nuevos conceptos mensuales, no 30+ al mismo tiempo. El testing no escala: sirve para encontrar winners, y ya los encontramos.</div>
+        <div class="p-impact">Libera €3.000–3.500/mes para reasignar a Adv+ Best Creatives y retargeting.</div>
+      </div>
+    </div>
+    <div class="priority-item">
+      <div class="p-num">06</div>
+      <div class="p-content">
+        <div class="p-title">Test A/B: Cost Cap vs Highest Volume en ESP Adv+</div>
+        <div class="p-desc">La campaña KD ESP TOFU ADV+ con Cost Cap €23 genera ROAS 2,64× y CPA €18,19 — prácticamente igual a ESP Adv+ Best Creatives sin Cost Cap (ROAS 2,57×, CPA €19,62). Con más presupuesto, la pregunta es si el Cost Cap mantiene la eficiencia al escalar o si Meta empieza a limitar entrega. Un test controlado con los mismos creativos en ambas estructuras daría claridad sobre qué mecanismo de puja usar para el escalado de verano.</div>
+        <div class="p-impact">Aprendizaje estructural clave antes de incrementar budget en Q3.</div>
+      </div>
+    </div>
+    <div class="priority-item">
+      <div class="p-num">07</div>
+      <div class="p-content">
+        <div class="p-title">Implementar seguimiento de MER y validar con Shopify</div>
+        <div class="p-desc">Antes de cualquier decisión de escalado significativo, cruzar el revenue de Meta con el revenue real de Shopify del mismo período. Si el MER (revenue total / inversión total Meta) es significativamente inferior al ROAS de plataforma, hay sobreatribución activa y las decisiones de pausa/escalado se están tomando sobre datos incorrectos.</div>
+        <div class="p-impact">Prerequisito para comprometer más presupuesto con confianza.</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Propuesta de redistribución de presupuesto</h2>
+  <div class="chart-wrap">
+    <div class="chart-title">Mayo (actual) vs Junio (propuesta) — distribución por tipo</div>
+    <div class="chart-caption">La propuesta reasigna el exceso de testing hacia retargeting y Adv+ Best Creatives, manteniendo el presupuesto total similar.</div>
+    <div class="chart-canvas-wrap"><canvas id="budgetChart"></canvas></div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Tipo</th><th>Mayo (actual)</th><th>Junio (propuesta)</th><th>Δ</th><th>Justificación</th></tr></thead>
+      <tbody>
+        <tr><td>Testing creatividades</td><td>€7.122 (32%)</td><td>€3.500 (16%)</td><td class="td-neg">−€3.622</td><td>Reducir solo si los winners activos ya están en Best Creatives — no cortar testing sin tener el pipeline de escala funcionando</td></tr>
+        <tr><td>Adv+ Best Creatives</td><td>€6.494 (29%)</td><td>€8.500 (39%)</td><td class="td-pos">+€2.006</td><td>Escalar con winners de testing</td></tr>
+        <tr><td>Retargeting</td><td>€5.081 (23%)</td><td>€7.000 (32%)</td><td class="td-pos">+€1.919</td><td>Condicionado a rotación de creativos primero — sin creativo nuevo, más presupuesto solo aumenta frecuencia sobre pool ya saturado</td></tr>
+        <tr><td>Prospecting EUR clusters</td><td>€3.594 (16%)</td><td>€2.800 (13%)</td><td class="td-neg">−€718</td><td>Reducir FR/BE · mantener DE/AT/CH mientras se crea retargeting</td></tr>
+        <tr><td class="td-strong">Total</td><td class="td-strong">€22.290</td><td class="td-strong">€21.800</td><td>≈ flat</td><td>ROAS blended estimado: +0,3–0,5×</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Tests A/B propuestos para junio</h2>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Test</th><th>Variable</th><th>Mercado</th><th>Duración</th><th>KPI de decisión</th></tr></thead>
+      <tbody>
+        <tr><td class="td-strong">Puja: Cost Cap vs Highest Volume</td><td>Mecanismo de puja en ESP Adv+</td><td>ESP</td><td>2 semanas</td><td>CPA y ROAS a igual presupuesto</td></tr>
+        <tr><td class="td-strong">Audiencia retargeting EU: ventanas</td><td>PV 30d vs ATC 60d vs Checkout 90d</td><td>EU</td><td>3 semanas</td><td>CVR y CPA por audiencia</td></tr>
+        <tr><td class="td-strong">Ángulo creativo FR/BE</td><td>Video Founder adaptado vs creativo nuevo con ángulo diferente</td><td>FR/BE</td><td>2 semanas / €400</td><td>CTR y ATC rate — ¿es problema de mensaje, ángulo o formato?</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout neutral">
+    <div class="callout-label">Por qué segmentar las audiencias de retargeting EU por ventana</div>
+    <div class="callout-text">EU Retargeting hoy agrupa en un mismo pool a visitantes de los últimos 60 días y a quienes hicieron ATC en los mismos 60 días (ad set WARM EU) junto con las audiencias del catálogo dinámico. Son temperaturas de intención muy distintas que reciben el mismo anuncio y comparten el mismo CPA objetivo. Separar por ventana (PV 30d, ATC 60d, Checkout) permite hablarle a cada grupo con un mensaje adaptado a su nivel de intención — y medir si eso mejora CVR y CPA por segmento.</div>
+  </div>
+
+  <div class="callout neutral">
+    <div class="callout-label">Por qué testear el ángulo en FR/BE antes de pausar</div>
+    <div class="callout-text">FR/BE tiene el CTR más bajo de la cuenta (0,95%) y ROAS 1,67×. El click bajo ocurre antes del landing — el problema está en el anuncio. Pero no sabemos si falla el ángulo (el problema que ataca), el mensaje (cómo lo dice), el formato (video vs imagen) o el idioma. Pausar sin testear es desperdiciar la información que €1.794 ya generaron. Con €400 y dos semanas se puede diagnosticar si el mercado tiene potencial real o no.</div>
+  </div>
+</div>
+</div>
+
+<!-- ══ P6: CREATIVIDADES ══ -->
+<div id="p6" class="page">
+<div class="page-inner">
+  <div class="section-header">
+    <div class="section-num">Punto 06</div>
+    <div class="section-title">Análisis creativo</div>
+    <div class="section-intro">Las campañas de testing (ESP y EUR) son el laboratorio de creatividades de la cuenta. Con más de 40 ad sets activos y €7.122 de inversión, hay datos suficientes para identificar patrones claros entre los ángulos que convierten y los que no.</div>
+  </div>
+
+  <h2>Rendimiento por ángulo creativo</h2>
+  <p>El análisis de los nombres de los ad sets permite clasificar cada creativo por el tipo de mensaje que usa. Agrupando por ángulo, el patrón es muy consistente tanto en España como en Europa: <strong>el contenido que educa sobre el problema del corredor convierte; el contenido que solo muestra el producto, no.</strong></p>
+
+  <div class="chart-wrap">
+    <div class="chart-title">ROAS medio por ángulo creativo</div>
+    <div class="chart-caption">ROAS medio ponderado por inversión para cada ángulo creativo (ESP + EUR, ad sets con ≥€30 de gasto). Video Founder se muestra por mercado porque los promedios difieren significativamente: EU 3,22× vs ESP 2,72×.</div>
+    <div class="chart-canvas-wrap"><canvas id="angleChart"></canvas></div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Ángulo</th><th>ROAS medio</th><th>Por qué funciona / no funciona</th></tr></thead>
+      <tbody>
+        <tr><td class="td-strong">Video Founder — narrativa personal</td><td class="td-pos">2,7–3,2×</td><td>El fundador habla del dolor real del corredor. Construye confianza antes de pedir la compra. El formato crea conexión emocional que el producto solo no puede generar. Promedio EU (3,22×) superior al ESP (2,72×) — diferencia de ejecución entre mercados, no de ángulo.</td></tr>
+        <tr><td class="td-strong">Problema-Solución</td><td class="td-pos">2,8–3,5×</td><td>Conecta directamente con el pain point (ampollas, incomodidad) y presenta el producto como solución concreta. Alta relevancia para un corredor activo.</td></tr>
+        <tr><td>Foto producto + prueba social</td><td>2,2–2,5×</td><td>Funciona como refuerzo en MOFU, pero en cold audience necesita el contexto de por qué el producto importa. La reseña sola no es suficiente sin establecer el problema primero.</td></tr>
+        <tr><td>Precio + beneficio (combinados)</td><td>2,3–3,2×</td><td>El precio funciona cuando viene después de establecer el valor. Correr+Precio (3,0–3,19×) convierte bien porque la propuesta de valor ya está clara antes de mencionar el precio.</td></tr>
+        <tr><td>Video UGC creator</td><td>1,5–1,8×</td><td>Genera engagement pero la CVR es baja. El problema probable es el brief: el creator habla de su experiencia personal pero no comunica el beneficio del producto con suficiente claridad. Potencial mejorando el guion.</td></tr>
+        <tr><td class="td-strong">Solo precio</td><td class="td-neg">0,9–1,2×</td><td>Sin contexto de valor, el precio no es razón de compra suficiente. La audiencia no conoce el producto lo suficiente como para que "precio" sea un argumento.</td></tr>
+        <tr><td class="td-strong">USP estático / imagen producto</td><td class="td-warn">0,3–3,6×</td><td>El formato más simple tiene resultados muy dispares según el mercado. EU_USP Calcetines: 0,36× — no funciona en cold audience europea. Pero ES_USP Calcetines_SCALING: 3,62× con CVR 3,7% en España. El mismo formato, resultados radicalmente distintos por mercado. Hipótesis: la audiencia española ya tiene mayor afinidad con la marca, lo que hace que un creative más directo funcione. El formato no falla per se — falla sin contexto previo de marca en audiencias frías.</td></tr>
+        <tr><td class="td-neg">Nota de prensa / PR</td><td class="td-neg">0,7×</td><td>CTR curioso (3,4%) pero CVR prácticamente nula. Atrae clics de interés informativo, no comprador. El perfil de usuario que hace clic en una nota de prensa no está en modo de compra.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Creatividades ganadoras — escalar</h2>
+  <p>Criterio: ROAS ≥ 2,5× con inversión ≥ €60 (datos representativos). Estos ad sets han demostrado capacidad de conversión y deben pasar a la campaña de Best Creatives.</p>
+
+  <div class="creative-grid">
+    <div class="creative-card winner">
+      <div class="c-name">ES — Video Founder: Idea Regalo</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€1.023</span></div>
+        <div class="c-met">ROAS<span class="pos">3,12×</span></div>
+        <div class="c-met">CVR<span>1,84%</span></div>
+      </div>
+      <div class="c-note">Mayor volumen con ROAS sólido · escalar presupuesto directamente</div>
+    </div>
+    <div class="creative-card winner">
+      <div class="c-name">EU — Video Founder: Mantenimiento en el tiempo</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€842</span></div>
+        <div class="c-met">ROAS<span class="pos">3,64×</span></div>
+        <div class="c-met">CVR<span>2,59%</span></div>
+      </div>
+      <div class="c-note">Winner EU con mayor ROAS del grupo · mover a Best Creatives EUR</div>
+    </div>
+    <div class="creative-card winner">
+      <div class="c-name">EU — Video Founder: Correr + Precio</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€723</span></div>
+        <div class="c-met">ROAS<span class="pos">3,00×</span></div>
+        <div class="c-met">CVR<span>2,16%</span></div>
+      </div>
+      <div class="c-note">Precio funciona cuando el valor ya está establecido · escalar</div>
+    </div>
+    <div class="creative-card winner">
+      <div class="c-name">ES — 5 Señales (Scaling)</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€522</span></div>
+        <div class="c-met">ROAS<span class="pos">2,54×</span></div>
+        <div class="c-met">CVR<span>2,12%</span></div>
+      </div>
+      <div class="c-note">Formato educativo (síntomas → solución) · mantener y monitorizar</div>
+    </div>
+    <div class="creative-card winner">
+      <div class="c-name">EU — Problema-Solución (Scaling)</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€187</span></div>
+        <div class="c-met">ROAS<span class="pos">3,46×</span></div>
+        <div class="c-met">CVR<span>6,99%</span></div>
+      </div>
+      <div class="c-note">CVR más alta del testing EU · subexplotado · escalar urgente</div>
+    </div>
+    <div class="creative-card winner">
+      <div class="c-name">ES — Video Founder: Correr + Precio</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€88</span></div>
+        <div class="c-met">ROAS<span class="pos">3,19×</span></div>
+        <div class="c-met">CVR<span>1,61%</span></div>
+      </div>
+      <div class="c-note">Con solo €88 de gasto, ROAS ya validado · escalar sin esperar</div>
+    </div>
+    <div class="creative-card winner">
+      <div class="c-name">ES — USP Calcetines (Scaling)</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€67</span></div>
+        <div class="c-met">ROAS<span class="pos">3,62×</span></div>
+        <div class="c-met">CVR<span>3,70%</span></div>
+      </div>
+      <div class="c-note">⚠ El mismo ángulo da 0,36× en EU. Solo funciona en ESP — posible efecto de reconocimiento de marca previo. No extrapolar a otros mercados sin testear.</div>
+    </div>
+  </div>
+
+  <h2>Creatividades a pausar</h2>
+  <p>Criterio: ROAS &lt; 1,5× con inversión ≥ €50, o 0 compras con inversión ≥ €50. Estos ad sets consumen presupuesto sin retorno y deben pausarse de inmediato para reasignar hacia los ganadores.</p>
+
+  <div class="creative-grid">
+    <div class="creative-card pause">
+      <div class="c-name">ES — Nota de prensa</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€57</span></div>
+        <div class="c-met">ROAS<span class="neg">0,68×</span></div>
+        <div class="c-met">CVR<span class="neg">0,15%</span></div>
+      </div>
+      <div class="c-note">CTR 3,4% (curiosidad) pero casi 0 conversiones · formato informativo, no comprador</div>
+    </div>
+    <div class="creative-card pause">
+      <div class="c-name">EU — Reseña</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€67</span></div>
+        <div class="c-met">ROAS<span class="neg">0×</span></div>
+        <div class="c-met">Compras<span class="neg">0</span></div>
+      </div>
+      <div class="c-note">Ninguna compra con presupuesto representativo · pausar</div>
+    </div>
+    <div class="creative-card pause">
+      <div class="c-name">EU — Foto Producto + Prueba Social</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€58</span></div>
+        <div class="c-met">ROAS<span class="neg">0×</span></div>
+        <div class="c-met">Compras<span class="neg">0</span></div>
+      </div>
+      <div class="c-note">Formato estático sin narrativa · no funciona en cold audience</div>
+    </div>
+    <div class="creative-card pause">
+      <div class="c-name">EU — USP Calcetines</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€68</span></div>
+        <div class="c-met">ROAS<span class="neg">0,36×</span></div>
+        <div class="c-met">CVR<span class="neg">1,06%</span></div>
+      </div>
+      <div class="c-note">USP estático sin contexto de problema · no genera intención de compra</div>
+    </div>
+    <div class="creative-card pause">
+      <div class="c-name">ES — Precio (solo precio)</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€147</span></div>
+        <div class="c-met">ROAS<span class="neg">0,96×</span></div>
+        <div class="c-met">CVR<span>1,19%</span></div>
+      </div>
+      <div class="c-note">El precio sin valor establecido no convierte · revisar brief o pausar</div>
+    </div>
+    <div class="creative-card pause">
+      <div class="c-name">ES — USP Flujo Problema-Solución</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€68</span></div>
+        <div class="c-met">ROAS<span class="neg">0,42×</span></div>
+        <div class="c-met">CVR<span>1,85%</span></div>
+      </div>
+      <div class="c-note">ATC razonable pero la compra no se cierra · problema en el landing o en el mensaje de cierre</div>
+    </div>
+    <div class="creative-card pause" style="border-color:#ffd16688;">
+      <div class="c-name">ES — Video Founder: Mantenimiento en el tiempo (ESP)</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€229</span></div>
+        <div class="c-met">ROAS<span class="neg">1,15×</span></div>
+        <div class="c-met">Compras<span>6</span></div>
+      </div>
+      <div class="c-note">⚠ El mismo ángulo funciona a 3,64× en EU — la versión ESP no está resonando igual. No es el ángulo el problema: es la ejecución o la adaptación de mercado. Pausar y reformular antes de seguir escalando.</div>
+    </div>
+    <div class="creative-card pause">
+      <div class="c-name">ES — Trail SCALING</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€205</span></div>
+        <div class="c-met">ROAS<span class="neg">1,36×</span></div>
+        <div class="c-met">Compras<span>5</span></div>
+      </div>
+      <div class="c-note">El ángulo trail no convierte en prospecting — puede resonar más en retargeting o en época de trail season</div>
+    </div>
+    <div class="creative-card pause">
+      <div class="c-name">ES — Video UGC Irene: Beneficios en el tiempo</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€138</span></div>
+        <div class="c-met">ROAS<span class="neg">0,91×</span></div>
+        <div class="c-met">Compras<span>4</span></div>
+      </div>
+      <div class="c-note">UGC con foco en beneficio a largo plazo — audiencia fría necesita urgencia o problema inmediato, no beneficio futuro</div>
+    </div>
+    <div class="creative-card pause">
+      <div class="c-name">ES — Tiempo de entreno</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€110</span></div>
+        <div class="c-met">ROAS<span class="neg">1,15×</span></div>
+        <div class="c-met">Compras<span>3</span></div>
+      </div>
+      <div class="c-note">Ángulo de optimización de tiempo — no conecta lo suficiente con intención de compra de calcetín</div>
+    </div>
+    <div class="creative-card pause">
+      <div class="c-name">ES — Video UGC Irene: Dolor en carrera larga</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€73</span></div>
+        <div class="c-met">ROAS<span class="neg">0,94×</span></div>
+        <div class="c-met">Compras<span>1</span></div>
+      </div>
+      <div class="c-note">El dolor es el problema correcto — la ejecución UGC no lo transmite con suficiente impacto en los primeros 3 segundos</div>
+    </div>
+    <div class="creative-card pause">
+      <div class="c-name">EU — 5 Señales</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€66</span></div>
+        <div class="c-met">ROAS<span class="neg">1,23×</span></div>
+        <div class="c-met">Compras<span>2</span></div>
+      </div>
+      <div class="c-note">Formato lista — funciona en contenido orgánico pero no genera urgencia suficiente en paid</div>
+    </div>
+    <div class="creative-card pause">
+      <div class="c-name">EU — Trail Resultado</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€60</span></div>
+        <div class="c-met">ROAS<span class="neg">1,17×</span></div>
+        <div class="c-met">Compras<span>1</span></div>
+      </div>
+      <div class="c-note">Resultado sin contexto de problema — la audiencia no entiende por qué necesita el producto</div>
+    </div>
+    <div class="creative-card pause">
+      <div class="c-name">EU — Nota de Prensa</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€59</span></div>
+        <div class="c-met">ROAS<span class="neg">1,11×</span></div>
+        <div class="c-met">Compras<span>2</span></div>
+      </div>
+      <div class="c-note">Formato informativo — mismo patrón que ES Nota de prensa. El usuario en modo lectura no convierte</div>
+    </div>
+    <div class="creative-card pause">
+      <div class="c-name">EU — Foto producto</div>
+      <div class="c-mets">
+        <div class="c-met">Gasto<span>€52</span></div>
+        <div class="c-met">ROAS<span class="neg">0,49×</span></div>
+        <div class="c-met">Compras<span>1</span></div>
+      </div>
+      <div class="c-note">Estático sin narrativa — el producto no se vende solo en cold audience</div>
+    </div>
+  </div>
+
+  <h2>Framework de testing creativo recurrente</h2>
+  <p>Para que el testing deje de ser reactivo y se convierta en un sistema predecible de generación de winners, propongo el siguiente framework de tres fases con criterios de corte claros:</p>
+
+  <div class="fw-table">
+    <div class="fw-cell fw-header">Fase</div>
+    <div class="fw-cell fw-header">Semana 1–2 · Exploración</div>
+    <div class="fw-cell fw-header">Semana 2–3 · Validación</div>
+    <div class="fw-cell fw-header">Semana 3+ · Escala</div>
+
+    <div class="fw-cell fw-label">Budget por creativo</div>
+    <div class="fw-cell">€50–80</div>
+    <div class="fw-cell">€100–250</div>
+    <div class="fw-cell">€400–1.000+</div>
+
+    <div class="fw-cell fw-label">KPI de corte</div>
+    <div class="fw-cell">CTR ≥ 1,0% y ATC rate ≥ 12%</div>
+    <div class="fw-cell">ROAS ≥ 2,0× con ≥ 5 compras</div>
+    <div class="fw-cell">ROAS ≥ 2,5× mantenido</div>
+
+    <div class="fw-cell fw-label">Si cumple</div>
+    <div class="fw-cell">→ Fase de validación</div>
+    <div class="fw-cell">→ Mover a Best Creatives</div>
+    <div class="fw-cell">→ Mantener y monitorizar fatiga</div>
+
+    <div class="fw-cell fw-label">Si no cumple</div>
+    <div class="fw-cell">→ Pausar sin dudar</div>
+    <div class="fw-cell">→ Revisar landing o brief</div>
+    <div class="fw-cell">→ Rotar cuando ROAS cae >20%</div>
+
+    <div class="fw-cell fw-label" style="border-bottom:none">Volumen mensual</div>
+    <div class="fw-cell" style="border-bottom:none">6–8 nuevos conceptos</div>
+    <div class="fw-cell" style="border-bottom:none">2–4 pasan a esta fase</div>
+    <div class="fw-cell" style="border-bottom:none">1–2 winners activos simultáneos</div>
+  </div>
+
+  <div class="callout neutral">
+    <div class="callout-label">Métricas complementarias para análisis creativo</div>
+    <div class="callout-text">Para un análisis creativo más preciso, añadiría las siguientes columnas personalizadas en Meta Ads Manager: <strong>Hook rate</strong> (3-second video views / impressions) para evaluar el gancho antes de que gaste; <strong>Video ThruPlay rate</strong> para medir retención y calidad del contenido; y <strong>Scroll stop ratio</strong> a través de herramientas como Motion o GoMarble, que permite comparar creativos antes de que acumulen datos de conversión significativos.</div>
+  </div>
+</div>
+</div>
+
+<!-- ══ P7: VISIÓN ESTRATÉGICA ══ -->
+<div id="p7" class="page">
+<div class="page-inner">
+  <div class="section-header">
+    <div class="section-num">Punto 07</div>
+    <div class="section-title">Visión estratégica</div>
+    <div class="section-intro">Más allá de los datos de Meta, este punto es sobre entender el negocio detrás de la cuenta. Qué información falta, qué stack de herramientas necesitamos, cómo se conecta la creatividad con el crecimiento real, y qué haría en los primeros 30 días como responsable de esta cuenta.</div>
+  </div>
+
+  <h2>Lo que Meta Ads Manager no nos cuenta</h2>
+  <p>El raw data de Meta es el punto de partida, no la verdad completa. Como se detalla en el Punto 03, hay cuatro variables críticas que este dataset no incluye: margen de contribución, nCAC, MER y LTV. Sin ellas, cualquier decisión de escalado o pausa se toma sobre información incompleta.</p>
+
+  <p>La implicación estratégica es directa: un ROAS de 2,72× en plataforma puede ser un negocio muy rentable o uno en pérdidas — dependiendo del margen. DE/AT/CH con CPA €30,56 puede ser el mejor mercado de la cuenta si su LTV es alto y está generando clientes nuevos. FR/BE con ROAS 1,67× puede ser una decisión de pausa correcta o prematura sin saber el MER real. <strong>El análisis de campañas no se puede separar del análisis de negocio.</strong></p>
+
+  <div class="callout neutral">
+    <div class="callout-label">La pregunta que haría antes de la primera reunión con el cliente</div>
+    <div class="callout-text">¿Cuál es su margen de contribución medio por pedido y cuánto vale para su negocio un cliente nuevo frente a uno recurrente? Sin esto, estoy optimizando ROAS de plataforma, que es la métrica del vendedor, no la del negocio. La conversación con el cliente tiene que empezar aquí, antes de hablar de campañas.</div>
+  </div>
+
+  <h2>Tratando la creatividad como inventario</h2>
+  <p>Una de las diferencias entre gestionar una cuenta de forma táctica y gestionarla de forma estratégica es cómo se piensa sobre los creativos. No son activos permanentes: son inventario con una vida útil medible, que se deprecia a medida que la frecuencia sube y el CTR cae.</p>
+  <p>Este mes lo vemos claramente: los creativos de retargeting llevan suficiente tiempo en circulación como para haber agotado su audiencia (frecuencia 7,98×). Si los creativos fueran gestionados como inventario, habría un sistema de alerta que dispara la producción de nuevas variantes antes de que el rendimiento caiga, no después.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Etapa del ciclo de vida</th><th>Señal</th><th>Acción</th></tr></thead>
+      <tbody>
+        <tr><td class="td-strong">Exploración</td><td>Ad set nuevo, ≤ €80 de gasto, datos insuficientes</td><td>Esperar señal de CTR y ATC rate antes de tomar decisiones</td></tr>
+        <tr><td class="td-strong">Crecimiento</td><td>ROAS ≥ 2,5× con ≥ 5 compras · frecuencia ≤ 2×</td><td>Escalar presupuesto gradualmente (máx. +20% cada 3–4 días)</td></tr>
+        <tr><td class="td-strong">Madurez</td><td>ROAS estable · frecuencia 2–3,5× · CTR empieza a caer levemente</td><td>Mantener presupuesto · preparar variantes del mismo ángulo</td></tr>
+        <tr><td class="td-strong">Fatiga</td><td>ROAS cae >15% semana a semana · frecuencia >5× · CPM sube</td><td>Introducir variantes nuevas · no aumentar presupuesto</td></tr>
+        <tr><td class="td-strong">Retirada</td><td>ROAS cae >25% del pico · CVR por debajo del umbral mínimo</td><td>Pausar · analizar qué parte del formato funcionó para el siguiente brief</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Stack de herramientas para una visión completa</h2>
+  <p>Meta Ads Manager da los datos de plataforma. Para tomar decisiones de negocio, necesito una capa adicional de herramientas que conecte el canal pagado con el comportamiento real del cliente y la rentabilidad del negocio.</p>
+
+  <div class="stack-grid">
+    <div class="stack-card">
+      <div class="s-tier">Prioritario — datos de negocio</div>
+      <div class="s-name">Shopify Analytics</div>
+      <div class="s-desc">MER real, nCAC, AOV, tasa de retención, productos más vendidos por mercado. Es la fuente de verdad sobre rentabilidad real. Sin esto, todo lo que optimizamos es ROAS de plataforma, no negocio.</div>
+    </div>
+    <div class="stack-card">
+      <div class="s-tier">Prioritario — canal complementario</div>
+      <div class="s-name">Google Ads (Shopping + PMax)</div>
+      <div class="s-desc">Captura la demanda que Meta genera pero que se convierte en Google. Sin Google activo o sin datos de asistencia, una parte del revenue de Meta es revenue que cierra Google. El análisis cross-channel es indispensable para presupuestos >€5K/mes.</div>
+    </div>
+    <div class="stack-card">
+      <div class="s-tier">Alto valor — atribución y MER</div>
+      <div class="s-name">GoMarble / StoreHero</div>
+      <div class="s-desc">Dashboard de MER, análisis de cohorts por canal, y atribución cross-channel con datos reales de Shopify. Permite ver el retorno real de cada euro de Meta en relación con todos los canales activos, y tomar decisiones de presupuesto basadas en rentabilidad real, no en ROAS de plataforma.</div>
+    </div>
+    <div class="stack-card">
+      <div class="s-tier">Alto valor — análisis creativo</div>
+      <div class="s-name">Motion.app</div>
+      <div class="s-desc">Dashboard de creatividades con hook rate, curva de retención de video, y scroll stop ratio. Permite al Creative Strategist del pod evaluar qué parte del creativo genera atención antes de que haya datos de conversión suficientes. Indispensable para iterar briefs creativos con datos.</div>
+    </div>
+    <div class="stack-card">
+      <div class="s-tier">Retención y lifecycle</div>
+      <div class="s-name">Klaviyo</div>
+      <div class="s-desc">Flujos de email post-compra, abandoned cart, y winback. El retargeting de email sobre clientes existentes puede costar 5–10× menos que el retargeting en Meta. Integrar Klaviyo con Meta para crear custom audiences de compradores recientes excluidos del prospecting.</div>
+    </div>
+    <div class="stack-card">
+      <div class="s-tier">Diagnóstico web</div>
+      <div class="s-name">Google Analytics 4</div>
+      <div class="s-desc">Comportamiento post-click: páginas de salida, velocidad de carga mobile, recorrido hasta la compra. El 71,5% de los ATCs no inicia checkout y el 60,7% de los checkouts no completa la compra — causas probables fuera del anuncio (UX de carrito, costes de envío, opciones de pago). GA4 permite identificar exactamente en qué paso se rompe y comparar el CVR por mercado para separar el problema de FR/BE entre anuncio y landing.</div>
+    </div>
+  </div>
+
+  <h2>Hoja de ruta a 30 días</h2>
+  <p>Las acciones están ordenadas por prioridad, no por plazo. Las P1 no pueden esperar: la saturación de retargeting está activa ahora y FR/BE consume presupuesto sin retorno cada día. Las P2 dependen de tener la base limpia — escalar creatividades ganadoras o lanzar IT antes de pausar losers y rotar frecuencias no tiene sentido. Las P3 son estructurales: retargeting DE/AT/CH y conexión con Shopify sientan las bases para decisiones con datos reales.</p>
+
+  <div class="roadmap" style="grid-template-columns: 1fr;">
+    <div class="roadmap-col">
+      <div class="roadmap-header">
+        <div class="r-month">Próximos 30 días</div>
+        <div class="r-title">Acciones prioritarias para junio</div>
+      </div>
+      <div class="roadmap-body">
+        <div class="roadmap-item"><strong>P1 · Urgente</strong> Rotar creatividades retargeting ESP y EU (frecuencia crítica: EU Catálogo 7,98×, ESP Catálogo 6,00×)</div>
+        <div class="roadmap-item"><strong>P1 · Urgente</strong> Pausar o reducir FR/BE — ROAS 1,67× con €1.794 invertidos, el peor cluster de la cuenta</div>
+        <div class="roadmap-item"><strong>P1 · Alta</strong> Test Cost Cap vs Highest Volume en ESP Adv+ — dos campañas casi idénticas, momento ideal para aislar la variable de puja</div>
+        <div class="roadmap-item"><strong>P2 · Alta</strong> Mover Video Founder winners a Best Creatives y pausar los 15 ad sets con ROAS &lt;1,5× (libera ~€1.450)</div>
+        <div class="roadmap-item"><strong>P2 · Alta</strong> Nuevo brief creativo FR/BE — diagnosticar si el problema es mensaje, ángulo o mercado</div>
+        <div class="roadmap-item"><strong>P2 · Alta</strong> Reducir testing de 32% a 18% del presupuesto — escala lo que ya funciona antes de seguir probando</div>
+        <div class="roadmap-item"><strong>P2 · Media</strong> Lanzar testing IT (€500–800/mes) — ROAS 2,31× con inversión limitada, mercado sin explotar</div>
+        <div class="roadmap-item"><strong>P3 · Media</strong> Crear retargeting DE/AT/CH (PV 30d + ATC 60d) — tráfico sin reimpactar</div>
+        <div class="roadmap-item"><strong>P3 · Media</strong> Conectar Shopify — primera lectura de MER real para validar umbrales de ROAS por mercado</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Oportunidades que nadie pidió analizar</h2>
+  <p>El punto 7 pide ir más allá de lo solicitado. Estas son tres oportunidades que veo en los datos que no estaban en el brief pero que tienen impacto real en el negocio:</p>
+
+  <div class="callout neutral">
+    <div class="callout-label">Oportunidad 1 — El carrito abandonado es el canal más barato</div>
+    <div class="callout-text">El 71,5% de los usuarios que añaden al carrito no inicia el checkout. Con 10.292 ATCs en mayo y solo 2.931 checkouts iniciados, hay más de 7.000 usuarios calientes cada mes que abandonan antes de llegar al pago. Un flujo de abandoned cart en Klaviyo (3 emails en 24h–72h) puede recuperar entre un 10% y un 20% de esos carritos a un coste marginal, sin necesidad de invertir en Meta. Para el tamaño de esta cuenta, eso podría representar 200–400 compras adicionales al mes sin aumentar el presupuesto publicitario.</div>
+  </div>
+
+  <div class="callout neutral">
+    <div class="callout-label">Oportunidad 2 — El ciclo de vida del corredor como palanca de retención</div>
+    <div class="callout-text">Un corredor activo cambia calcetines técnicos cada 3–6 meses. Si se construye una audiencia de compradores con >90 días de antigüedad y se activa una campaña de recompra —con un ángulo creativo de "ya es hora de renovar tu equipamiento"—, se puede generar revenue incremental sobre una audiencia que ya conoce el producto y que tiene alta probabilidad de recompra. El coste de esta audiencia es prácticamente nulo (custom audience de compradores existentes) y el CVR esperado es significativamente mayor al de cualquier campaña de prospecting.</div>
+  </div>
+
+  <div class="callout neutral">
+    <div class="callout-label">Oportunidad 3 — Marketing moments como palanca de escala predecible</div>
+    <div class="callout-text">Los calcetines deportivos tienen momentos de alta intención de compra predecibles: Día del Padre, temporada de trail, maratones populares por mercado (Valencia, Berlín, París), vuelta al running en septiembre. Preparar creatividades específicas y aumentar presupuesto con 3–4 semanas de anticipación —en lugar de reaccionar cuando el momento ya llegó— es lo que diferencia una cuenta reactiva de una estratégica. En mayo no hubo ninguna activación de este tipo; incorporarlo al calendario de junio en adelante es una palanca de revenue incremental sin necesidad de cambiar la estructura de cuenta.</div>
+  </div>
+
+</div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+// ── shared config ────────────────────────────────────────────────
+Chart.defaults.font.family = "'Inter','system-ui',sans-serif";
+Chart.defaults.font.size   = 11;
+
+const text='#e8e8f0', text2='#9090b0', border='#2e2e3e',
+      pos='#06d6a0', neg='#ef233c', warn='#ffd166', accent='#6c63ff';
+
+const tickOpts = { color: text2 };
+const baseScales = {
+  x: { grid: { color: border+'55' }, ticks: tickOpts, border: { display: false } },
+  y: { grid: { color: border+'55' }, ticks: tickOpts, border: { display: false } }
+};
+const br = 6;
+
+// ── P1: Market Investment vs Revenue ─────────────────────────────
+new Chart(document.getElementById('mktChart'), {
+  type: 'bar',
+  data: {
+    labels: ['España', 'Europa (EU/EUR)', 'Italia'],
+    datasets: [
+      { label: 'Inversión (€)', data: [10059, 9617, 2615], backgroundColor: accent+'99', borderRadius: br, borderWidth: 0 },
+      { label: 'Revenue (€)',   data: [27781, 26719, 6036], backgroundColor: pos+'99',    borderRadius: br, borderWidth: 0 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: true, labels: { color: text, font: { size: 11 }, boxWidth: 12 } } },
+    scales: {
+      ...baseScales,
+      y: { ...baseScales.y, ticks: { ...tickOpts, callback: v => '€' + v.toLocaleString('es-ES') } }
+    }
+  }
+});
+
+// ── P1: Type ROAS ────────────────────────────────────────────────
+new Chart(document.getElementById('typeChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Retargeting (22,8%)', 'Testing (32,0%)', 'Adv+ Shopping (29,1%)', 'Prospecting (15,8%)'],
+    datasets: [{
+      label: 'ROAS',
+      data: [4.07, 2.46, 2.45, 1.79],
+      backgroundColor: [pos+'CC', accent+'99', warn+'99', neg+'AA'],
+      borderRadius: br, borderWidth: 0
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ...baseScales.x, suggestedMax: 5 },
+      y: { grid: { display: false }, ticks: tickOpts, border: { display: false } }
+    }
+  }
+});
+
+// ── P2: Funnel budget ────────────────────────────────────────────
+new Chart(document.getElementById('funnelChart'), {
+  type: 'bar',
+  data: {
+    labels: ['TOFU Testing', 'TOFU Prospecting', 'MOFU Adv+', 'BOFU Retargeting'],
+    datasets: [
+      { label: 'Inversión (€)', data: [7122, 3594, 6494, 5081], backgroundColor: accent+'99', borderRadius: br, borderWidth: 0 },
+      { label: 'ROAS ×',        data: [2.46, 1.79, 2.45, 4.07], backgroundColor: pos+'99',    borderRadius: br, borderWidth: 0, yAxisID: 'y2' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: true, labels: { color: text, font: { size: 11 }, boxWidth: 12 } } },
+    scales: {
+      ...baseScales,
+      y:  { ...baseScales.y, title: { display: true, text: 'Inversión €', color: text2 } },
+      y2: { position: 'right', grid: { display: false }, ticks: { ...tickOpts, callback: v => v+'×' }, border: { display: false } }
+    }
+  }
+});
+
+// ── P2: Funnel conversion ────────────────────────────────────────
+const _fcEl = document.getElementById('funnelConvChart');
+if (_fcEl) new Chart(_fcEl, {
+  type: 'bar',
+  data: {
+    labels: ['Impresiones', 'Clics', 'Visitas LP', 'Add to Cart', 'Checkout iniciado', 'Compras'],
+    datasets: [{
+      label: 'Usuarios (% sobre impresiones)',
+      data: [100, 1.149, 1.089, 0.185, 0.053, 0.021],
+      backgroundColor: [accent+'55', accent+'77', accent+'99', warn+'99', neg+'88', pos+'CC'],
+      borderRadius: br, borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      ...baseScales,
+      y: { ...baseScales.y, type: 'logarithmic', ticks: { ...tickOpts, callback: v => v+'%' } }
+    }
+  }
+});
+
+// ── P3: Frequency ────────────────────────────────────────────────
+new Chart(document.getElementById('freqChart'), {
+  type: 'bar',
+  data: {
+    labels: ['EU Retargeting', 'ESP Retargeting', 'ESP Adv+', 'ESP Cost Cap', 'IT Adv+', 'EUR Testing', 'ESP Testing', 'DE/AT/CH', 'FR/BE', 'IT Retarg.'],
+    datasets: [{
+      label: 'Frecuencia',
+      data: [6.6, 5.4, 2.7, 2.2, 2.8, 1.6, 1.8, 2.3, 3.7, 3.4],
+      backgroundColor: [neg+'CC', warn+'CC', pos+'99', pos+'88', accent+'88', pos+'77', pos+'77', accent+'77', warn+'88', accent+'88'],
+      borderRadius: br, borderWidth: 0
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      annotation: { annotations: {
+        warn: { type: 'line', xMin: 5, xMax: 5, borderColor: warn+'99', borderWidth: 1, borderDash: [4,4] },
+        crit: { type: 'line', xMin: 7, xMax: 7, borderColor: neg+'99',  borderWidth: 1, borderDash: [4,4] }
+      }}
+    },
+    scales: {
+      x: { ...baseScales.x, suggestedMax: 8 },
+      y: { grid: { display: false }, ticks: tickOpts, border: { display: false } }
+    }
+  }
+});
+
+// ── P4: Market double bar ────────────────────────────────────────
+new Chart(document.getElementById('mktDoubleChart'), {
+  type: 'bar',
+  data: {
+    labels: ['España', 'Europa (EU/EUR)', 'Italia'],
+    datasets: [
+      { label: 'Inversión (€)', data: [10059, 9617, 2615], backgroundColor: accent+'88', borderRadius: br, borderWidth: 0 },
+      { label: 'Revenue (€)',   data: [27781, 26719, 6036], backgroundColor: pos+'88',   borderRadius: br, borderWidth: 0 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: true, labels: { color: text, font: { size: 11 }, boxWidth: 12 } } },
+    scales: {
+      ...baseScales,
+      y: { ...baseScales.y, ticks: { ...tickOpts, callback: v => '€' + v.toLocaleString('es-ES') } }
+    }
+  }
+});
+
+// ── P5: Budget reallocation ──────────────────────────────────────
+new Chart(document.getElementById('budgetChart'), {
+  type: 'bar',
+  data: {
+    labels: ['EU Retarg.', 'ESP Retarg.', 'ESP Adv+', 'Cost Cap', 'EUR Test.', 'ESP Test.', 'IT Adv+', 'DE/AT/CH', 'FR/BE', 'IT Retarg.'],
+    datasets: [
+      { label: 'Mayo actual (€)',  data: [2998,1501,2806,1655,3026,4097,2033,1650,1794,582], backgroundColor: accent+'77', borderRadius: br, borderWidth: 0 },
+      { label: 'Junio propuesto (€)', data: [3500,1800,4000,0,3000,3500,2000,1800,1000,800], backgroundColor: pos+'77',    borderRadius: br, borderWidth: 0 }
+    ]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: true, labels: { color: text, font: { size: 11 }, boxWidth: 12 } } },
+    scales: {
+      x: { ...baseScales.x, ticks: { ...tickOpts, callback: v => '€'+v } },
+      y: { grid: { display: false }, ticks: tickOpts, border: { display: false } }
+    }
+  }
+});
+
+// ── P6: Creative angle performance ───────────────────────────────
+new Chart(document.getElementById('angleChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Problema-Solución EU', 'Video Founder EU', 'Correr+Precio', 'Video Founder ESP', '5 Señales', 'Trail', 'Video UGC'],
+    datasets: [{
+      label: 'ROAS',
+      data: [3.46, 3.22, 3.02, 2.72, 2.35, 1.59, 1.57],
+      backgroundColor: [pos+'CC', pos+'BB', pos+'AA', accent+'BB', warn+'99', neg+'88', neg+'88'],
+      borderRadius: br, borderWidth: 0
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ...baseScales.x, suggestedMax: 4 },
+      y: { grid: { display: false }, ticks: tickOpts, border: { display: false } }
+    }
+  }
+});
+
+// ── navigation ───────────────────────────────────────────────────
+function show(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+</script>
+</body>
+</html>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
